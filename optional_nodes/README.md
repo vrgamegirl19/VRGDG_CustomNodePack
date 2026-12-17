@@ -29,6 +29,7 @@ Packs can be installed alongside the main pack and each other.
 - LTX 2.3 V5.x workflows (in the main `Workflows/`): `general_utilities`, `ui_tools`, `llm_nodes`
 - MiniMax upscaler workflows: `long_video`, `general_utilities`
 - MiniMax H3 DMAD + Long Scenes workflow (`ltx_minimax_tools/workflows/`): `ltx_minimax_tools` and the main pack (VRGDG H3 Chunked Pass 2, latent upscaler loader). Regenerate it with `ltx_minimax_tools/scripts/export_dmad_long_scene_workflow.py`.
+- MiniMax H3 + AnyFlow 2.0 Fast 2 Pass workflow (`ltx_minimax_tools/workflows/`): no nodes from this repo. Needs NVIDIA's AnyFlow 2.0 nodes ([NVlabs/AnyFlow, `anyflow2-comfyui` branch](https://github.com/NVlabs/AnyFlow/tree/anyflow2-comfyui)), the main pack, ComfyUI-KJNodes, comfyui-minimax-h3-audio-T8 and ComfyUI-VideoHelperSuite.
 - Z-Image Upscale AnyImage / Wan 2.2 workflows: `general_utilities`
 - YuE2 Cover/Starter workflows: main pack
 - LoRA Dataset Creator workflows: `general_utilities` and the main pack

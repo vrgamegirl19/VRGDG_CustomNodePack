@@ -59,6 +59,7 @@ Start with one of the included workflows:
 - [Match Grain — Image](optional_nodes/general_utilities/workflows/match%20grain/Match_Grain_Image.json)
 - [Match Grain — Video](optional_nodes/general_utilities/workflows/match%20grain/Match_Grain_Video.json)
 - [MiniMax H3 DMAD + Long Scenes (2 Pass)](optional_nodes/ltx_minimax_tools/workflows/MiniMaxH3_DMAD_LongScene_2Pass.json)
+- [MiniMax H3 + AnyFlow 2.0 Fast 2 Pass](optional_nodes/ltx_minimax_tools/workflows/MiniMax_H3_AnyFlow2_FastTwoPass.json)
 - [MiniMax Music 3 Advanced Tuning](optional_nodes/music_audio/workflows/MiniMax_Music3_Advanced_Tuning_VRGDG.json)
 - [VoxCPM2 Voice Clone / TTS](optional_nodes/music_audio/workflows/VoxCPM2/VRGDG_VoxCPM_TTS.json)
 - [YuE2 Starter](optional_nodes/music_audio/workflows/Yue2/VRGDG_YuE2_Starter.json)
@@ -72,6 +73,7 @@ Each tool has its own model and runtime requirements. Generation model weights a
 
 - **LTX looping:** requires [ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo).
 - **MiniMax H3 DMAD + Long Scenes workflow:** also requires [VRGameDevGirl's AI Video Builder](https://github.com/vrgamegirl19/comfyui-vrgamedevgirl) (VRGDG H3 Chunked Pass 2 and the latent upscaler loader), [Comfyui_Minimax_h3_latent_Upscaler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler), ComfyUI-KJNodes and ComfyUI-VideoHelperSuite. The workflow's first note lists the model files.
+- **MiniMax H3 + AnyFlow 2.0 Fast 2 Pass workflow:** uses NVIDIA's own AnyFlow 2.0 nodes (`AnyFlow2LoraLoader`, `AnyFlow2Sigmas`), which are not part of this pack. Install them from the `anyflow2-comfyui` branch of [NVlabs/AnyFlow](https://github.com/NVlabs/AnyFlow/tree/anyflow2-comfyui) (`git clone -b anyflow2-comfyui --single-branch https://github.com/NVlabs/AnyFlow AnyFlow2`), and put the `.pt` LoRAs from [dc-ai/AnyFlow2-LoRA-Collections](https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections) in `models/loras`. It also requires [VRGameDevGirl's AI Video Builder](https://github.com/vrgamegirl19/comfyui-vrgamedevgirl) (Image + Reference to Video, audio drive, latent upscale), ComfyUI-KJNodes, [comfyui-minimax-h3-audio-T8](https://github.com/T8mars/comfyui-minimax-h3-audio-T8) and ComfyUI-VideoHelperSuite. The workflow's START HERE note lists the model files and settings.
 - **Long-video loading and VHS workflows:** require [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite).
 - **Local LLMs:** configure a supported model or local server. GGUF tools require `llama-cpp-python`; installation may need a compatible wheel or local build tools.
 - **LoRA training:** configure the external training tools, datasets, and model paths using the relevant installer and settings nodes.
