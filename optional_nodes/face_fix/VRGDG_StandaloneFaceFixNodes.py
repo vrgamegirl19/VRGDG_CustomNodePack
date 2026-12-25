@@ -101,6 +101,19 @@ def _detect(net, bgr, confidence, minimum_pixels):
         regions += [(0, 0, tile_w, tile_h), (width - tile_w, 0, width, tile_h),
                     (0, height - tile_h, tile_w, height), (width - tile_w, height - tile_h, width, height)]
     found = []
+    clipped = []
+
+    def record(x1, y1, x2, y2, score):
+        # An overlapping tile can cut off the forehead or chin and still
+        # score above a complete face. Prefer intact boxes during NMS.
+        margin = max(2, round(0.06 * max(x2 - x1, y2 - y1)))
+        partial = ((left > 0 and x1 - left <= margin) or
+                   (top > 0 and y1 - top <= margin) or
+                   (right < width and right - x2 <= margin) or
+                   (bottom < height and bottom - y2 <= margin))
+        target = clipped if partial else found
+        target.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), score))
+
     for left, top, right, bottom in regions:
         region = bgr[top:bottom, left:right]
         rh, rw = region.shape[:2]
@@ -119,7 +132,7 @@ def _detect(net, bgr, confidence, minimum_pixels):
                 y2 = min(bottom, y1 + int(round(float(item[3]))))
                 w, h = x2 - x1, y2 - y1
                 if min(w, h) >= minimum_pixels:
-                    found.append((float(x1), float(y1), float(w), float(h), score))
+                    record(x1, y1, x2, y2, score)
         else:
             detector = net["net"]
             blob = cv2.dnn.blobFromImage(cv2.resize(region, (300, 300)), 1.0, (300, 300),
@@ -135,11 +148,12 @@ def _detect(net, bgr, confidence, minimum_pixels):
                 y2 = min(bottom, top + int(float(item[6]) * rh))
                 w, h = x2 - x1, y2 - y1
                 if min(w, h) >= minimum_pixels:
-                    found.append((float(x1), float(y1), float(w), float(h), score))
+                    record(x1, y1, x2, y2, score)
     kept = []
-    for item in sorted(found, key=lambda value: value[4], reverse=True):
-        if not any(_iou(item[:4], other[:4]) > 0.35 for other in kept):
-            kept.append(item)
+    for group in (found, clipped):
+        for item in sorted(group, key=lambda value: value[4], reverse=True):
+            if not any(_iou(item[:4], other[:4]) > 0.35 for other in kept):
+                kept.append(item)
     return kept
 
 
@@ -283,8 +297,8 @@ class VRGDGFaceFixPrepare:
     RETURN_TYPES = ("IMAGE", "IMAGE", "INT", "STRING", FACE_FIX_CONTEXT)
     RETURN_NAMES = ("face_video_512", "anchor_images", "anchor_count", "anchor_indices", "face_fix_context")
     RETURN_TOOLTIPS = (
-        "Complete 512×512 tracked face sequence used as the LTX video source.",
-        "Only the selected 512×512 anchor frames. Use the Meta Batch loader for Z-Image instead of connecting this batch directly when required by your Z-Image setup.",
+        "Complete tracked face sequence used as the LTX video source.",
+        "Only the selected anchor frames. Use the Meta Batch loader for Z-Image instead of connecting this batch directly when required by your Z-Image setup.",
         "Number of selected anchors. Connect this to VHS Meta Batch Manager frames_per_batch for the supported single-batch workflow.",
         "Comma-separated positions used by LTX optional_cond_image_indices.",
         "Internal Face Fix job data containing original frames, crop positions, detection safety, and anchor mapping.",
@@ -460,6 +474,83 @@ class VRGDGFaceFixPrepare:
         )
 
 
+def _face_verifier():
+    """Use the bundled YuNet model for independent local confirmation."""
+    import cv2
+    model = os.path.join(os.path.dirname(__file__), "assets", "face_detection_yunet_2023mar.onnx")
+    create = getattr(getattr(cv2, "FaceDetectorYN", None), "create", None)
+    if not callable(create):
+        create = getattr(cv2, "FaceDetectorYN_create", None)
+    if not os.path.isfile(model) or not callable(create):
+        _log("YuNet unavailable. Using crop stabilization without secondary detection.")
+        return None
+    try:
+        return create(model, "", (320, 320), 0.8, 0.3, 5000)
+    except cv2.error as exc:
+        _log(f"YuNet unavailable. Using crop stabilization only. {exc}")
+        return None
+
+
+def _verified_face(verifier, bgr, box):
+    import cv2
+    x, y, right, bottom = box
+    faces = verifier.detect(cv2.resize(bgr[y:bottom, x:right], (320, 320)))[1]
+    if faces is None:
+        return False
+    return any(64 < row[0] + row[2] / 2 < 256 and 64 < row[1] + row[3] / 2 < 256
+               and 64 < row[3] < 352 and row[-1] >= 0.8 for row in faces)
+
+
+def _stabilize_tracks(entries, width, height):
+    """Smooth scale more than position, without delaying turns or crossing cuts."""
+    from statistics import median
+
+    boxes = [entry.get("box") for entry in entries]
+    centers = [None if not box else ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2,
+                                      box[2] - box[0]) for box in boxes]
+    start = 0
+    while start < len(entries):
+        if centers[start] is None:
+            start += 1
+            continue
+        end = start + 1
+        while end < len(entries) and entries[end]["shot_id"] == entries[start]["shot_id"] and centers[end]:
+            x, y, size = centers[end - 1]
+            nx, ny, new_size = centers[end]
+            if (nx - x)**2 + (ny - y)**2 > (0.65 * max(size, new_size))**2:
+                break
+            end += 1
+        # Interpolate short detector dropouts only between two valid observations.
+        last = None
+        for i in range(start, end):
+            if entries[i]["fresh"]:
+                if last is not None and i > last + 1:
+                    for j in range(last + 1, i):
+                        t = (j - last) / (i - last)
+                        centers[j] = tuple(a + t * (b - a) for a, b in zip(centers[last], centers[i]))
+                last = i
+        for i in range(start, end):
+            # Tolerate blinks, brief occlusion and profiles near a confirmed face.
+            nearby = entries[max(start, i - 4):min(end, i + 5)]
+            if not any(e.get("verified", True) for e in nearby):
+                entries[i]["strength"] = 0.0
+                entries[i]["unconfirmed"] = True
+                continue
+            x, y, size = centers[i]
+            if start < i < end - 1:
+                a, b = centers[i - 1], centers[i + 1]
+                x = 0.5 * x + 0.25 * (a[0] + b[0])
+                y = 0.5 * y + 0.25 * (a[1] + b[1])
+            window = centers[max(start, i - 3):min(end, i + 4)]
+            mid = median(c[2] for c in window)
+            scale = sum(max(0.92 * mid, min(c[2], 1.08 * mid)) for c in window) / len(window)
+            side = max(1, min(width, height, round(scale)))
+            left = max(0, min(width - side, round(x - side / 2)))
+            top = max(0, min(height - side, round(y - side / 2)))
+            entries[i]["box"] = (left, top, left + side, top + side)
+        start = end
+
+
 class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
     """Face preparation that resets tracking at hard shot boundaries."""
 
@@ -473,6 +564,13 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
         result["required"]["crop_smoothing"] = ("FLOAT", {
             "default": 0.85, "min": 0.0, "max": 0.95, "step": 0.05,
             "tooltip": "Stabilizes tracked crop position and size within each shot. Resets automatically at hard cuts.",
+        })
+        result.setdefault("optional", {})["crop_size"] = ("INT", {
+            "default": 512, "min": 512, "max": 1024, "step": 512,
+            "tooltip": "Width and height of the LTX crop and source anchors in pixels.",
+        })
+        result["optional"]["stabilize_tracking"] = ("BOOLEAN", {
+            "default": False, "tooltip": "Use bundled YuNet to reject false tracks and smooth crop motion inside each shot.",
         })
         return result
 
@@ -494,13 +592,16 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
 
     def prepare(self, video_frames, detection_confidence, crop_padding, minimum_face_pixels,
                 rotation_assist, repair_distance, custom_distance_threshold,
-                anchor_interval, short_gap_tracking, cut_sensitivity, crop_smoothing):
+                anchor_interval, short_gap_tracking, cut_sensitivity, crop_smoothing, crop_size=512, stabilize_tracking=False):
         import cv2
         import folder_paths
 
         if video_frames.ndim != 4 or video_frames.shape[0] < 1:
             raise ValueError("Shot-aware Face Fix Prepare requires a non-empty video batch.")
+        if crop_size not in (512, 1024):
+            raise ValueError("Face crop size must be 512 or 1024.")
         net = _detector()
+        verifier = _face_verifier() if stabilize_tracking else None
         count, height, width = video_frames.shape[:3]
         entries, crops = [], []
         previous_face = None
@@ -542,20 +643,35 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
             face_width_percent = (float(previous_face[2]) / float(width) * 100.0) if previous_face is not None else 0.0
             distance_strength = _distance_repair_strength(face_width_percent, repair_distance, custom_distance_threshold) if previous_face is not None else 0.0
             box = _crop_box(previous_face, width, height, float(crop_padding)) if previous_face is not None else None
+            verified = True
+            if verifier is not None and box:
+                try:
+                    verified = _verified_face(verifier, bgr, box)
+                except cv2.error as exc:
+                    _log(f"YuNet check failed. Continuing with crop stabilization only. {exc}")
+                    verifier = None
+                    for previous in entries:
+                        previous["verified"] = True
+            entries.append({
+                "index": index, "verified": verified, "box": box, "fresh": fresh, "strength": tracking_strength * distance_strength,
+                "tracking_strength": tracking_strength, "distance_strength": distance_strength,
+                "face_width_percent": face_width_percent, "shot_id": shot_id, "hard_cut": hard_cut,
+            })
+            previous_rgb = rgb
+            _progress(index, count, "Detecting/tracking shot-aware faces")
+
+        if stabilize_tracking:
+            _stabilize_tracks(entries, width, height)
+            _log(f"Stabilized tracks within shots. Unconfirmed frames: {sum(bool(e.get('unconfirmed')) for e in entries)}.")
+        for index, entry in enumerate(entries):
+            box = entry["box"]
             crop = None
             if box:
                 left, top, right, bottom = box
                 item = video_frames[index:index + 1, top:bottom, left:right, :3].permute(0, 3, 1, 2)
-                crop = F.interpolate(item, size=(512, 512), mode="bicubic", align_corners=False).permute(0, 2, 3, 1)[0].clamp(0, 1)
-            entries.append({
-                "index": index, "box": box, "fresh": fresh, "strength": tracking_strength * distance_strength,
-                "tracking_strength": tracking_strength, "distance_strength": distance_strength,
-                "face_width_percent": face_width_percent, "shot_id": shot_id, "hard_cut": hard_cut,
-            })
+                crop = F.interpolate(item, size=(crop_size, crop_size), mode="bicubic", align_corners=False).permute(0, 2, 3, 1)[0].clamp(0, 1)
             crops.append(crop)
-            previous_rgb = rgb
-            _progress(index, count, "Detecting/tracking shot-aware faces")
-
+            _progress(index, count, "Preparing face crops")
         valid = [i for i, crop in enumerate(crops) if crop is not None]
         if not valid:
             raise ValueError("No face was detected in the video. Lower confidence or minimum face pixels.")
@@ -585,8 +701,14 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
             if nearest not in anchors:
                 anchors.append(nearest)
         anchors.sort()
+        # Keep these positions out of the composite as well as the guide plan.
+        # Retain the original anchor schedule so a rejected shot never adds a
+        # replacement guide on the other side of a cut.
+        for entry in entries:
+            if entry.get("unconfirmed"):
+                entry["box"] = None
         context = {
-            "version": 2, "job_id": f"standalone_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}",
+            "version": 2, "crop_size": crop_size, "job_id": f"standalone_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}",
             "original_frames": video_frames, "entries": entries, "anchor_indices": anchors,
             "frame_count": int(ltx_count), "original_frame_count": int(count),
             "ltx_frame_offset": int(ltx_offset), "width": int(width), "height": int(height),
@@ -595,7 +717,7 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
         crop_batch = torch.stack(crops)
         source_crop_batch = crop_batch[ltx_offset:]
         anchor_batch = source_crop_batch[torch.tensor(anchors, device=source_crop_batch.device, dtype=torch.long)]
-        source_folder = os.path.join(folder_paths.get_output_directory(), "face_fix_standalone", context["job_id"], "anchor_sources_512")
+        source_folder = os.path.join(folder_paths.get_output_directory(), "face_fix_standalone", context["job_id"], f"anchor_sources_{crop_size}")
         os.makedirs(source_folder, exist_ok=True)
         for order, image in enumerate(anchor_batch):
             rgb = (image[..., :3].detach().cpu().clamp(0, 1).numpy() * 255).round().astype("uint8")
@@ -674,7 +796,7 @@ class VRGDGFaceFixLoadAnchorsMetaBatch:
     RETURN_TYPES = ("IMAGE", "MASK", "INT", FACE_FIX_CONTEXT)
     RETURN_NAMES = ("anchor_images", "mask", "batch_frame_count", "face_fix_context")
     RETURN_TOOLTIPS = (
-        "The current Meta Batch of 512×512 source anchors. Connect this to the Z-Image pixels/VAE Encode input.",
+        "The current Meta Batch of source anchors. Connect this to the Z-Image pixels/VAE Encode input.",
         "Blank compatibility mask supplied for workflows that require a MASK output.",
         "Number of anchors loaded in this Meta Batch execution.",
         "The unchanged Face Fix context. Connect this to Store Enhanced Anchors to preserve execution order.",
@@ -746,7 +868,7 @@ class VRGDGFaceFixStoreAnchors:
         if enhanced_anchors.shape[0] != len(indices):
             raise ValueError(f"Z-Image returned {enhanced_anchors.shape[0]} anchors; expected {len(indices)}.")
         folder = os.path.join(folder_paths.get_output_directory(), "face_fix_standalone",
-                              context["job_id"], "enhanced_anchors_512")
+                              context["job_id"], f"enhanced_anchors_{enhanced_anchors.shape[1]}")
         os.makedirs(folder, exist_ok=True)
         for old in os.listdir(folder):
             if old.lower().endswith(".png"):
@@ -765,7 +887,7 @@ class VRGDGFaceFixCreateCropVideo:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "face_video_512": ("IMAGE", {"tooltip": "Connect Prepare Video and Anchors: face_video_512. These frames are encoded into the silent 512×512 MP4 consumed by LTX Load Video (Path)."}),
+                "face_video_512": ("IMAGE", {"tooltip": "Connect Prepare Video and Anchors: face_video_512. These frames are encoded into the silent cropped MP4 consumed by LTX Load Video (Path)."}),
                 "face_fix_context": (FACE_FIX_CONTEXT, {"tooltip": "Connect a Face Fix context from the current Prepare/Meta Batch branch so the video is saved inside the correct unique job folder."}),
                 "fallback_fps": ("FLOAT", {"default": 24.0, "min": 1.0, "max": 240.0, "step": 0.001, "tooltip": "Frame rate used only when video_info is not connected or has no valid FPS. It must match the source video or repaired motion/audio timing will drift. Connect video_info whenever possible."}),
             },
@@ -775,14 +897,14 @@ class VRGDGFaceFixCreateCropVideo:
     RETURN_TYPES = ("STRING", FACE_FIX_CONTEXT, "FLOAT", "INT")
     RETURN_NAMES = ("cropped_face_video_path", "face_fix_context", "fps", "frame_count")
     RETURN_TOOLTIPS = (
-        "Path to the generated silent 512×512 face MP4. Collect LTX Inputs exposes this after both preparation branches finish.",
+        "Path to the generated silent cropped face MP4. Collect LTX Inputs exposes this after both preparation branches finish.",
         "Updated context containing the cropped video path and FPS. Connect to Collect LTX Inputs: cropped_video_context.",
         "Actual FPS used to encode the cropped face video.",
         "Number of frames written to the cropped face video.",
     )
     FUNCTION = "create"
     CATEGORY = "VRGameDevGirl/Face Fix"
-    DESCRIPTION = "Writes the prepared 512px face sequence to a silent MP4 for LTX Load Video (Path)."
+    DESCRIPTION = "Writes the prepared face sequence to a silent MP4 for LTX Load Video (Path)."
 
     @staticmethod
     def _fps(video_info, fallback):
@@ -807,19 +929,21 @@ class VRGDGFaceFixCreateCropVideo:
             f"frames={face_video_512.shape[0]}."
         )
         job_folder = os.path.join(folder_paths.get_output_directory(), "face_fix_standalone", context["job_id"])
-        frames_folder = os.path.join(job_folder, "face_video_frames_512")
+        # The legacy socket name is kept so existing workflows still load.
+        size = int(context.get("crop_size", 512))
+        frames_folder = os.path.join(job_folder, f"face_video_frames_{size}")
         os.makedirs(frames_folder, exist_ok=True)
         for old in os.listdir(frames_folder):
             if old.lower().endswith(".png"):
                 os.remove(os.path.join(frames_folder, old))
         for index, image in enumerate(face_video_512):
             rgb = (image[..., :3].detach().cpu().clamp(0, 1).numpy() * 255).round().astype("uint8")
-            if rgb.shape[0] != 512 or rgb.shape[1] != 512:
-                rgb = cv2.resize(rgb, (512, 512), interpolation=cv2.INTER_LANCZOS4)
+            if rgb.shape[:2] != (size, size):
+                rgb = cv2.resize(rgb, (size, size), interpolation=cv2.INTER_LANCZOS4)
             cv2.imwrite(os.path.join(frames_folder, f"frame_{index:06d}.png"), cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
             _progress(index, len(face_video_512), "Writing cropped face frames")
         fps = self._fps(video_info, fallback_fps)
-        output_path = os.path.join(job_folder, "face_video_512.mp4")
+        output_path = os.path.join(job_folder, f"face_video_{size}.mp4")
         ffmpeg = shutil.which("ffmpeg")
         if not ffmpeg:
             try:
@@ -1134,7 +1258,7 @@ class VRGDGFaceFixLTXInputs:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "cropped_video_context": (FACE_FIX_CONTEXT, {"tooltip": "Connect Create Cropped Face Video: face_fix_context. This proves the 512×512 source MP4 was created."}),
+            "cropped_video_context": (FACE_FIX_CONTEXT, {"tooltip": "Connect Create Cropped Face Video: face_fix_context. This proves the cropped source MP4 was created."}),
             "enhanced_anchor_context": (FACE_FIX_CONTEXT, {"tooltip": "Connect Store Enhanced Anchors: face_fix_context. This proves all required Z-Image anchors were validated and saved."}),
         }}
 
@@ -1142,7 +1266,7 @@ class VRGDGFaceFixLTXInputs:
     RETURN_NAMES = ("cropped_face_video_path", "enhanced_anchor_folder", "anchor_indices",
                     "anchor_count", "face_fix_context")
     RETURN_TOOLTIPS = (
-        "Validated 512×512 cropped-face MP4 path. Connect to LTX Load Video (Path).",
+        "Validated cropped-face MP4 path. Connect to LTX Load Video (Path).",
         "Validated folder of ordered enhanced anchor PNGs. Connect to Load Images From Folder.",
         "Comma-separated anchor frame positions. Connect to LTX optional_cond_image_indices.",
         "Validated number of enhanced anchors. Optional diagnostic output.",

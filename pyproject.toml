@@ -13,6 +13,7 @@ dependencies = [
     "kornia",
     "librosa",
     "llama-cpp-python",
+    "onnxruntime",
     "opencv-python",
     "soundfile",
     "transformers",
