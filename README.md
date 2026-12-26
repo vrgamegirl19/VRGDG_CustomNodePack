@@ -2,13 +2,21 @@
 
 **192 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
 
-Build face-repair workflows, process long videos, prepare music and speech, create prompts, train LoRAs, and add practical image, text, JSON, and batch utilities to your ComfyUI workflows.
+[What's included](#whats-included) · [Installation](#installation) · [Workflows](#getting-started) · [Requirements](#models-and-additional-setup) · [Troubleshooting](#troubleshooting)
+
+## Featured: Face Fix for MiniMax H3
+
+<a href="optional_nodes/face_fix/README.md"><img src="optional_nodes/face_fix/demo/rink_booth.webp" width="100%" alt="Side by side: the normal pass 2 with a smeared face, and the same shot with the face fix"></a>
+
+Faces in wide shots stay sharp and natural. Two ready-to-run workflows make a scene from your pictures, song and prompt, and save it **with and without** the face fix. There is one for HQ and one for low VRAM.
+
+**[See all demos and get the workflows →](optional_nodes/face_fix/README.md)**
 
 ## What's included
 
 | Node group | Nodes | Features |
 | --- | ---: | --- |
-| Face Fix & Video Enhance | 39 | Face detection and tracking, repair crops, the MiniMax H3 face pass, enhancement anchors, MiniMax H3 portrait-guided repair, video restoration, and image paste-back |
+| [Face Fix & Video Enhance](optional_nodes/face_fix/README.md) | 39 | Face detection and tracking, repair crops, the MiniMax H3 face pass, enhancement anchors, MiniMax H3 portrait-guided repair, video restoration, and image paste-back |
 | General Utilities | 70 | Text and JSON tools, image switches, film grain, sharpening, color matching, LUTs, image/video comparison, and audio splitting |
 | Local LLMs | 6 | Qwen prompt generation, VLM and GGUF tools, local LLM connections, and llama.cpp diagnostics |
 | Long Video | 12 | Overlapping video batches, audio windows, long-video loading, and LongShot planning tools |
@@ -58,7 +66,7 @@ Start with one of the included workflows:
 - [Face Fix](optional_nodes/face_fix/workflows/VRGDG_FaceFix_Workflow.json)
 - [Face Fix H3 Easy](optional_nodes/face_fix/workflows/VRGDG_FaceFix_H3_Easy.json) repairs short clips and shows guide previews and before/after comparisons.
 - [Face Fix H3 Long](optional_nodes/face_fix/workflows/VRGDG_FaceFix_H3_Long.json) processes a longer video in overlapping batches and saves one MP4. The [Face Fix guide](optional_nodes/face_fix/workflows/AGENT_GUIDE.md) covers both API graphs and how to monitor batches.
-- [MiniMax H3 2 Pass + Face Fix, HQ](optional_nodes/face_fix/workflows/VRGDG_H3_2Pass_FaceFix_HQ.json) and [LowVRAM](optional_nodes/face_fix/workflows/VRGDG_H3_2Pass_FaceFix_LowVRAM.json) make a scene from your character pictures, song and prompt, and save it with and without the face fix. Everything is explained in the workflow.
+- [MiniMax H3 2 Pass + Face Fix, HQ](optional_nodes/face_fix/workflows/VRGDG_H3_2Pass_FaceFix_HQ.json) and [LowVRAM](optional_nodes/face_fix/workflows/VRGDG_H3_2Pass_FaceFix_LowVRAM.json) make a scene from your character pictures, song and prompt, and save it with and without the face fix. See the [demos](optional_nodes/face_fix/README.md#demos).
 - [Match Grain — Image](optional_nodes/general_utilities/workflows/match%20grain/Match_Grain_Image.json)
 - [Match Grain — Video](optional_nodes/general_utilities/workflows/match%20grain/Match_Grain_Video.json)
 - [MiniMax H3 DMAD + Long Scenes (2 Pass)](optional_nodes/ltx_minimax_tools/workflows/MiniMaxH3_DMAD_LongScene_2Pass.json)

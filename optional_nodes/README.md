@@ -15,7 +15,7 @@ Packs can be installed alongside the main pack and each other.
 
 | Pack | Nodes | Contents |
 | --- | --- | --- |
-| [`face_fix`](face_fix/workflows/AGENT_GUIDE.md) | 39 | Face repair, the MiniMax H3 face pass and its 2 Pass + Face Fix workflows, H3 portrait guides, automatic long-video batching, LTX face-crop round trips, video enhancement, image paste-back |
+| [`face_fix`](face_fix/README.md) | 39 | Face repair, the MiniMax H3 face pass and its 2 Pass + Face Fix workflows, H3 portrait guides, automatic long-video batching, LTX face-crop round trips, video enhancement, image paste-back |
 | `general_utilities` | 70 | Text/JSON/prompt tools, switches, group/mute toggles, grain, sharpening, color match, LUTs, image/video compare, audio split loaders |
 | `llm_nodes` | 6 | Qwen 3.5/2.5, General VLM, General GGUF, Local LLM, llama.cpp doctor |
 | `long_video` | 12 | Overlap meta-batch, long-video meta-batch loader, LongShot nodes (needs VideoHelperSuite) |
