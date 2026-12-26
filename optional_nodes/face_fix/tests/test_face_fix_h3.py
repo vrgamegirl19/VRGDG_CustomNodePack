@@ -29,7 +29,10 @@ class FaceFixH3Tests(unittest.TestCase):
                 canvas = json.loads((FOLDER / (name + ".json")).read_text(encoding="utf8"))
                 api = json.loads((FOLDER / (name + "_API.json")).read_text(encoding="utf8"))
                 settings, = [n for n in canvas["nodes"] if n["type"] == "VRGDGFaceFixH3Settings"]
-                self.assertEqual(settings["widgets_values"][2], 2048)
+                # ComfyUI inserts a control_after_generate widget after the seed.
+                values = api[str(settings["id"])]["inputs"]
+                self.assertEqual(settings["widgets_values"], [
+                    values["prompt"], values["seed"], "fixed", 2048, values["frame_prompts"]])
                 self.assertEqual(api[str(settings["id"])]["inputs"]["size"], 2048)
 
     def test_workflow_links_and_nodes(self):
