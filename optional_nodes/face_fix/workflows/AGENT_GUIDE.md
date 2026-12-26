@@ -10,6 +10,12 @@ For the UI, open the JSON without the `_API` suffix. For automation, load the ma
 
 H3 Image generates guides at **2048 × 2048** by default. Set **size** on the H3 settings node (API field `5403.inputs.size`) to `4096` to use the previous resolution. Easy and Long keep their **512 × 512** LTX face crops.
 
+## Keeping facial jewelry
+
+If the performer wears facial jewelry, add it to the H3 prompt before queuing (`5403.inputs.prompt`). A blurred face may hide small details even when the portrait shows them. Name the pieces, their size, material and placement. Only describe jewelry visible in the reference. For example, “Match the tiny silver stud on her right nostril and the silver horseshoe septum ring with two ball tips in Picture 2. Keep their scale and placement when visible.”
+
+Use **Preview all anchors** in Easy to check the result. For a single missed detail, copy the full prompt, add the specific correction, and put it in `frame_prompts` under the source frame number as a JSON string. This replaces the whole prompt for that frame. Keep the override for the render. The preview index counts eligible guides from zero and can differ from the frame number. In Long, frame numbers restart in each overlapping batch. Use the main prompt for jewelry throughout the video.
+
 ## H3 Long
 
 For a long edit with one main performer, open [H3 Long](VRGDG_FaceFix_H3_Long.json) after restarting ComfyUI. Upload the video and portrait in group 01. Leave the cap at **0** for the entire video. Press **Queue once** and keep ComfyUI running. The VHS batch manager queues the next pass automatically. Group 03 shows the finished MP4 under `output/FaceFix/Long/`. Use Easy on a short clip for guide previews and comparisons.

@@ -1432,7 +1432,7 @@
       "title": "Start here",
       "properties": {},
       "widgets_values": [
-        "## Two files, then Queue\nUpload a video and a clear portrait of the same person. Leave **Repair video** selected and press **Queue**.\n\nUse one main performer. The tracker resets at cuts, but the portrait stays the same.\n\nThe final video and both comparisons are saved in **output/FaceFix/H3**."
+        "Choose a video and a portrait of one performer. The same portrait applies across cuts.\n\n**Facial jewelry?** Add each piece and its placement to the H3 prompt, such as a silver stud on her right nostril and a horseshoe septum ring.\n\nChoose **Repair video** and press **Queue**. Find all three videos in **output/FaceFix/H3**."
       ],
       "color": "#273449",
       "bgcolor": "#26384b"
@@ -1686,7 +1686,7 @@
         405,
         570
       ],
-      "title": "H3   •   Reusable restoration prompt"
+      "title": "H3 Image   •   Describe facial jewelry here"
     },
     {
       "id": 5404,

@@ -99,7 +99,7 @@
       "title": "Start here",
       "properties": {},
       "widgets_values": [
-        "## One video and one portrait\nChoose a video and a clear reference of the main performer. Press **Queue once**. The remaining batches queue automatically.\n\nLeave the frame cap in group 02 at **0** for the entire video. The same portrait applies through every cut."
+        "Choose a video and a portrait of one performer. The same portrait applies across cuts.\n\n**Facial jewelry?** Add each piece and its placement to the H3 prompt in group 04. For example, specify a silver stud on her right nostril and a horseshoe septum ring.\n\nLeave the frame cap at **0** for the full video. Press **Queue once** for all batches."
       ],
       "color": "#273449",
       "bgcolor": "#26384b"
@@ -375,7 +375,7 @@
         415,
         610
       ],
-      "title": "H3   •   Reusable restoration prompt"
+      "title": "H3 Image   •   Describe facial jewelry here"
     },
     {
       "id": 5401,

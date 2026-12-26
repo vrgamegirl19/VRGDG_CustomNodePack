@@ -161,7 +161,7 @@ class VRGDGFaceFixH3Settings:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "prompt": ("STRING", {"default": H3_PROMPT, "multiline": True}),
+            "prompt": ("STRING", {"default": H3_PROMPT, "multiline": True, "tooltip": "For facial jewelry, specify each piece, its material and placement as seen in the portrait. Only describe jewelry the person wears."}),
             "seed": ("INT", {"default": 1218904, "min": 0, "max": 0xffffffffffffffff}),
             "size": ("INT", {"default": 2048, "min": 1024, "max": 4096, "step": 32}),
             "frame_prompts": ("STRING", {"default": "{}", "multiline": True,
