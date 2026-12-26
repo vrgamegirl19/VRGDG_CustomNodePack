@@ -3,6 +3,8 @@ import importlib
 
 _MODULES = (
     ".VRGDG_StandaloneFaceFixNodes",
+    ".VRGDG_FaceFixH3Nodes",
+    ".VRGDG_FaceFixLongNodes",
     ".VRGDG_VideoEnhanceNodes",
     ".VRGDG_StandaloneVideoEnhancerNodes",
     ".VRGDG_ImagePasteBack",

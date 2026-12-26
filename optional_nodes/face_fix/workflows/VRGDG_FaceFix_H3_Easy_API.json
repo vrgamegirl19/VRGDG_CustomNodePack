@@ -1,0 +1,727 @@
+{
+  "5287": {
+    "class_type": "VHS_VideoInfo",
+    "inputs": {
+      "video_info": [
+        "5298",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "Crop frame rate"
+    }
+  },
+  "5327": {
+    "class_type": "VRGDGFaceFixStoreAnchors",
+    "inputs": {
+      "face_fix_context": [
+        "5401",
+        3
+      ],
+      "enhanced_anchors": [
+        "5401",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save ordered guides"
+    }
+  },
+  "5328": {
+    "class_type": "VRGDGFaceFixCreateCropVideo",
+    "inputs": {
+      "fallback_fps": 24,
+      "video_info": [
+        "5309",
+        3
+      ],
+      "face_video_512": [
+        "5370",
+        0
+      ],
+      "face_fix_context": [
+        "5401",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "Write the original tracked crops"
+    }
+  },
+  "5329": {
+    "class_type": "VRGDGFaceFixLTXInputs",
+    "inputs": {
+      "cropped_video_context": [
+        "5328",
+        1
+      ],
+      "enhanced_anchor_context": [
+        "5327",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "Collect video and guides"
+    }
+  },
+  "5298": {
+    "class_type": "VHS_LoadVideoPath",
+    "inputs": {
+      "video": [
+        "5329",
+        0
+      ],
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1,
+      "format": "AnimateDiff"
+    },
+    "_meta": {
+      "title": "Load the motion source"
+    }
+  },
+  "5341": {
+    "class_type": "AddLabel",
+    "inputs": {
+      "text_x": 10,
+      "text_y": 2,
+      "height": 60,
+      "font_size": 58,
+      "font_color": "white",
+      "label_color": "black",
+      "font": "FreeMono.ttf",
+      "text": "AFTER",
+      "direction": "up",
+      "image": [
+        "5330",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Label repaired video"
+    }
+  },
+  "5338": {
+    "class_type": "ImageConcatMulti",
+    "inputs": {
+      "inputcount": 2,
+      "direction": "right",
+      "match_image_size": true,
+      "image_2": [
+        "5341",
+        0
+      ],
+      "image_1": [
+        "5340",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Join full frames"
+    }
+  },
+  "5354": {
+    "class_type": "AddLabel",
+    "inputs": {
+      "text_x": 10,
+      "text_y": 2,
+      "height": 60,
+      "font_size": 58,
+      "font_color": "white",
+      "label_color": "black",
+      "font": "FreeMono.ttf",
+      "text": "BEFORE",
+      "direction": "up",
+      "image": [
+        "5407",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Label original crops"
+    }
+  },
+  "5353": {
+    "class_type": "AddLabel",
+    "inputs": {
+      "text_x": 10,
+      "text_y": 2,
+      "height": 60,
+      "font_size": 58,
+      "font_color": "white",
+      "label_color": "black",
+      "font": "FreeMono.ttf",
+      "text": "AFTER",
+      "direction": "up",
+      "image": [
+        "5407",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Label repaired crops"
+    }
+  },
+  "5355": {
+    "class_type": "ImageConcatMulti",
+    "inputs": {
+      "inputcount": 2,
+      "direction": "right",
+      "match_image_size": true,
+      "image_1": [
+        "5354",
+        0
+      ],
+      "image_2": [
+        "5353",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Join face crops"
+    }
+  },
+  "5340": {
+    "class_type": "AddLabel",
+    "inputs": {
+      "text_x": 10,
+      "text_y": 2,
+      "height": 60,
+      "font_size": 58,
+      "font_color": "white",
+      "label_color": "black",
+      "font": "FreeMono.ttf",
+      "text": "BEFORE",
+      "direction": "up",
+      "image": [
+        "5309",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Label original video"
+    }
+  },
+  "5356": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "5357",
+        5
+      ],
+      "loop_count": 0,
+      "filename_prefix": "FaceFix/H3/Face_Comparison",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 17,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "5355",
+        0
+      ],
+      "audio": [
+        "5309",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Face detail   •   Original and repaired"
+    }
+  },
+  "5357": {
+    "class_type": "VHS_VideoInfo",
+    "inputs": {
+      "video_info": [
+        "5309",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "Source frame rate"
+    }
+  },
+  "5330": {
+    "class_type": "VRGDGFaceFixCompositeMode",
+    "inputs": {
+      "blend": "Wide face + smoothing",
+      "face_fade_percent": 36,
+      "feather_pixels": 6,
+      "color_match": 0.65,
+      "face_fix_context": [
+        "5405",
+        2
+      ],
+      "ltx_face_frames": [
+        "5289",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Face blend   •   Smoothing on or off"
+    }
+  },
+  "5336": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "5401",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Guides only   •   Source and H3"
+    }
+  },
+  "5339": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "5357",
+        5
+      ],
+      "loop_count": 0,
+      "filename_prefix": "FaceFix/H3/Full_Comparison",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 17,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "5338",
+        0
+      ],
+      "audio": [
+        "5309",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Full frame   •   Original and repaired"
+    }
+  },
+  "5301": {
+    "class_type": "LoadImagesFromFolderKJ",
+    "inputs": {
+      "folder": [
+        "5329",
+        1
+      ],
+      "width": 512,
+      "height": 512,
+      "keep_aspect_ratio": "crop",
+      "image_load_cap": 0,
+      "start_index": 0,
+      "include_subfolders": false
+    },
+    "_meta": {
+      "title": "Read the H3 guides"
+    }
+  },
+  "5309": {
+    "class_type": "VHS_LoadVideoPath",
+    "inputs": {
+      "video": "",
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1,
+      "format": "AnimateDiff"
+    },
+    "_meta": {
+      "title": "1   •   Upload a video"
+    }
+  },
+  "5370": {
+    "class_type": "VRGDGFaceFixPrepareShotAware",
+    "inputs": {
+      "detection_confidence": 0.4,
+      "crop_padding": 0.3,
+      "minimum_face_pixels": 12,
+      "rotation_assist": "Off (fastest)",
+      "repair_distance": "Far faces (recommended)",
+      "custom_distance_threshold": 9,
+      "anchor_interval": "16 frames (recommended)",
+      "short_gap_tracking": 2,
+      "cut_sensitivity": 0.21,
+      "crop_smoothing": 0.3,
+      "crop_size": 512,
+      "video_frames": [
+        "5309",
+        0
+      ],
+      "stabilize_tracking": true
+    },
+    "_meta": {
+      "title": "Face tracking   •   Reset at cuts"
+    }
+  },
+  "5331": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "5357",
+        5
+      ],
+      "loop_count": 0,
+      "filename_prefix": "FaceFix/H3/Repaired",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 17,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "5330",
+        0
+      ],
+      "audio": [
+        "5309",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Repaired MP4   •   Original soundtrack"
+    }
+  },
+  "5401": {
+    "class_type": "VRGDGFaceFixH3Guides",
+    "inputs": {
+      "anchors": [
+        "5370",
+        1
+      ],
+      "face_fix_context": [
+        "5370",
+        4
+      ],
+      "portrait": [
+        "5408",
+        0
+      ],
+      "run_mode": "Repair video",
+      "preview_index": 0,
+      "skip_frames": "",
+      "h3_settings": [
+        "5403",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "3   •   H3 Image and LTX 2.5"
+    }
+  },
+  "5402": {
+    "class_type": "VRGDGFaceFixLoadModels",
+    "inputs": {
+      "ltx_models": [
+        "5401",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Load LTX 2.5"
+    }
+  },
+  "4637": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler_ancestral"
+    },
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "4896": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "0.909375, 0.725, 0.421875, 0.0"
+    },
+    "_meta": {
+      "title": "ManualSigmas"
+    }
+  },
+  "4878": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 1,
+      "positive": [
+        "1241",
+        0
+      ],
+      "negative": [
+        "1241",
+        1
+      ],
+      "model": [
+        "5402",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CFGGuider"
+    }
+  },
+  "1241": {
+    "class_type": "LTXVConditioning",
+    "inputs": {
+      "frame_rate": [
+        "5287",
+        5
+      ],
+      "positive": [
+        "2483",
+        0
+      ],
+      "negative": [
+        "5406",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVConditioning"
+    }
+  },
+  "5290": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "vae": [
+        "5402",
+        1
+      ],
+      "pixels": [
+        "5405",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEEncode"
+    }
+  },
+  "5289": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "4880",
+        0
+      ],
+      "vae": [
+        "5402",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "4638": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    },
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "5359": {
+    "class_type": "VRGDGFaceFixOptionalLora",
+    "inputs": {
+      "model": [
+        "5402",
+        0
+      ],
+      "use_custom_loras": false,
+      "lora_1": "[none]",
+      "first_pass_strength_1": 1
+    },
+    "_meta": {
+      "title": "Optional LTX LoRA"
+    }
+  },
+  "2483": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "The camera follows the performer in the source footage. Their gaze, head turns, expression and facial movements follow the original performance in the same light. During visible singing, the lips and jaw articulate each syllable in time with the audible lead vocal, opening naturally on sustained notes. Between vocal phrases and through instrumental passages, the mouth rests naturally in its original position. When the performer is listening or silent, the lips stay relaxed and follow the source expression.",
+      "clip": [
+        "5402",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "LTX performance prompt"
+    }
+  },
+  "4880": {
+    "class_type": "VRGDGFaceFixSampler",
+    "inputs": {
+      "temporal_tile_size": 56,
+      "temporal_overlap": 24,
+      "guiding_strength": 0.3,
+      "temporal_overlap_cond_strength": 0.5,
+      "cond_image_strength": 0.5,
+      "horizontal_tiles": 1,
+      "vertical_tiles": 1,
+      "spatial_overlap": 1,
+      "adain_factor": 0,
+      "guiding_start_step": 0,
+      "guiding_end_step": 1000,
+      "optional_cond_image_indices": [
+        "5405",
+        1
+      ],
+      "noise": [
+        "4638",
+        0
+      ],
+      "sampler": [
+        "4637",
+        0
+      ],
+      "sigmas": [
+        "4896",
+        0
+      ],
+      "guider": [
+        "4878",
+        0
+      ],
+      "latents": [
+        "5290",
+        0
+      ],
+      "optional_guiding_latents": [
+        "5290",
+        0
+      ],
+      "vae": [
+        "5402",
+        1
+      ],
+      "optional_cond_images": [
+        "5301",
+        0
+      ],
+      "model": [
+        "5359",
+        0
+      ],
+      "audio_plan": [
+        "5404",
+        0
+      ],
+      "positive": [
+        "1241",
+        0
+      ],
+      "negative": [
+        "1241",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Face Fix LTX audio / video sampler"
+    }
+  },
+  "5403": {
+    "class_type": "VRGDGFaceFixH3Settings",
+    "inputs": {
+      "prompt": "subject_definitions:\n<Subject 1> is the person in <Picture 1>. <Picture 2> is the definitive identity reference for that same person. Multiple views show one identity.\n\nsummary:\nRestore the blurry face in <Picture 1> into one sharp, photorealistic square film still using the closest matching angle of <Picture 2>.\n\nretention_analysis:\nUse <Picture 1> for composition, head position and scale, tilt, gaze, expression, performance, hair silhouette, occlusions, background and lighting. Rebuild facial detail from <Picture 2>, including the shape of the lips, eyelids, nose, eyebrows, cheekbones and jawline. Reconstruct damaged features anatomically.\n\ndetailed_description:\nPreserve the exact camera angle, face placement and apparent motion of <Subject 1> in <Picture 1>. Match the eyelid position, jaw opening and lip shape at this instant, including a resting mouth during pauses. Resolve the lips and any visible teeth naturally using the reference facial proportions. Keep closed lips closed and covered features covered. Crisp eyes and natural skin texture in the original light. One uninterrupted square photograph.",
+      "seed": 1218904,
+      "size": 4096,
+      "frame_prompts": "{}"
+    },
+    "_meta": {
+      "title": "H3   •   Reusable restoration prompt"
+    }
+  },
+  "5404": {
+    "class_type": "VRGDGFaceFixAudio",
+    "inputs": {
+      "face_fix_context": [
+        "5405",
+        2
+      ],
+      "ltx_models": [
+        "5401",
+        2
+      ],
+      "audio": [
+        "5309",
+        2
+      ],
+      "mode": "Auto (LTX 2.5)"
+    },
+    "_meta": {
+      "title": "Condition on source audio when available"
+    }
+  },
+  "5405": {
+    "class_type": "VRGDGFaceFixLeadIn",
+    "inputs": {
+      "lead_in_frames": 8,
+      "crops": [
+        "5298",
+        0
+      ],
+      "anchor_indices": [
+        "5329",
+        2
+      ],
+      "face_fix_context": [
+        "5329",
+        4
+      ]
+    },
+    "_meta": {
+      "title": "Add lead-in   •   Trim on output"
+    }
+  },
+  "5406": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "5402",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "LTX negative prompt"
+    }
+  },
+  "5407": {
+    "class_type": "VRGDGFaceFixComparisonCrops",
+    "inputs": {
+      "repaired": [
+        "5330",
+        0
+      ],
+      "face_fix_context": [
+        "5405",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Compare final crops"
+    }
+  },
+  "5408": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "2   •   Upload a face reference"
+    }
+  }
+}

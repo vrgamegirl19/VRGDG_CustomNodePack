@@ -1,0 +1,2404 @@
+{
+  "id": "6336b790-6014-4467-b663-9078a1798498",
+  "revision": 0,
+  "last_node_id": 5414,
+  "last_link_id": 528,
+  "nodes": [
+    {
+      "id": 5309,
+      "type": "LoadVideo",
+      "title": "1   •   Upload a video",
+      "pos": [
+        30,
+        105
+      ],
+      "size": [
+        440,
+        740
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo",
+        "cnr_id": "comfy-core"
+      },
+      "color": "#12463f",
+      "bgcolor": "#225952",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            502
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 5408,
+      "type": "LoadImage",
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            505
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "title": "2   •   Upload a face reference",
+      "pos": [
+        500,
+        105
+      ],
+      "size": [
+        440,
+        455
+      ],
+      "color": "#12463f",
+      "bgcolor": "#225952",
+      "order": 1
+    },
+    {
+      "id": 5361,
+      "type": "MarkdownNote",
+      "pos": [
+        500,
+        635
+      ],
+      "size": [
+        440,
+        245
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Start here",
+      "properties": {},
+      "widgets_values": [
+        "## One video and one portrait\nChoose a video and a clear reference of the main performer. Press **Queue once**. The remaining batches queue automatically.\n\nLeave the frame cap in group 02 at **0** for the entire video. The same portrait applies through every cut."
+      ],
+      "color": "#273449",
+      "bgcolor": "#26384b"
+    },
+    {
+      "id": 5312,
+      "type": "VHS_BatchManager",
+      "pos": [
+        1030,
+        105
+      ],
+      "size": [
+        415,
+        85
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "meta_batch",
+          "type": "VHS_BatchManager",
+          "links": [
+            500,
+            501
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-videohelpersuite",
+        "ver": "2984ec4c4b93292421888f38db74a5e8802a8ff8",
+        "Node name for S&R": "VHS_BatchManager"
+      },
+      "widgets_values": {
+        "frames_per_batch": 128
+      },
+      "color": "#323",
+      "bgcolor": "#535",
+      "title": "3   •   Frames per batch"
+    },
+    {
+      "id": 5412,
+      "type": "VRGDGFaceFixLongWindow",
+      "title": "Track faces and sync each batch",
+      "pos": [
+        1030,
+        265
+      ],
+      "size": [
+        415,
+        250
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixLongWindow",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "color": "#12463f",
+      "bgcolor": "#225952",
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 502
+        },
+        {
+          "name": "meta_batch",
+          "type": "VHS_BatchManager",
+          "link": 500
+        }
+      ],
+      "outputs": [
+        {
+          "name": "window",
+          "type": "VRGDG_FACE_FIX_WINDOW",
+          "links": [
+            524
+          ]
+        },
+        {
+          "name": "crops",
+          "type": "IMAGE",
+          "links": [
+            508
+          ]
+        },
+        {
+          "name": "anchors",
+          "type": "IMAGE",
+          "links": [
+            503
+          ]
+        },
+        {
+          "name": "context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "links": [
+            504,
+            510
+          ]
+        },
+        {
+          "name": "indices",
+          "type": "STRING",
+          "links": [
+            509
+          ]
+        },
+        {
+          "name": "batch_audio",
+          "type": "AUDIO",
+          "links": [
+            513
+          ]
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            518,
+            528
+          ]
+        },
+        {
+          "name": "soundtrack",
+          "type": "AUDIO",
+          "links": [
+            527
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Far faces (recommended)",
+        0
+      ]
+    },
+    {
+      "id": 5409,
+      "type": "MarkdownNote",
+      "pos": [
+        1030,
+        585
+      ],
+      "size": [
+        415,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "How batching works",
+      "properties": {},
+      "widgets_values": [
+        "**128** new frames per pass. Try **64** or **32** if system memory is tight. Use multiples of 16.\n\nThe tracker gets 32 frames of overlap. Only one copy of each frame reaches the output. LTX works in shorter windows inside each pass.\n\nThe player fills in after the last pass. Keep ComfyUI running until then."
+      ],
+      "color": "#273449",
+      "bgcolor": "#26384b"
+    },
+    {
+      "id": 5331,
+      "type": "VHS_VideoCombine",
+      "pos": [
+        1535,
+        105
+      ],
+      "size": [
+        550,
+        750
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 526
+        },
+        {
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": 527
+        },
+        {
+          "name": "meta_batch",
+          "shape": 7,
+          "type": "VHS_BatchManager",
+          "link": 501
+        },
+        {
+          "name": "vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": null
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "widget": {
+            "name": "frame_rate"
+          },
+          "link": 528
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Filenames",
+          "type": "VHS_FILENAMES",
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-videohelpersuite",
+        "ver": "2984ec4c4b93292421888f38db74a5e8802a8ff8",
+        "Node name for S&R": "VHS_VideoCombine"
+      },
+      "widgets_values": {
+        "frame_rate": 24,
+        "loop_count": 0,
+        "filename_prefix": "FaceFix/Long/Repaired",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 17,
+        "save_metadata": false,
+        "trim_to_audio": false,
+        "pingpong": false,
+        "save_output": true
+      },
+      "color": "#194236",
+      "bgcolor": "#255244",
+      "title": "Repaired MP4   •   Original soundtrack"
+    },
+    {
+      "id": 5403,
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "color": "#3c304c",
+      "bgcolor": "#493e5a",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "h3_settings",
+          "type": "VRGDG_FACE_H3_SETTINGS",
+          "links": [
+            506
+          ]
+        }
+      ],
+      "type": "VRGDGFaceFixH3Settings",
+      "widgets_values": [
+        "subject_definitions:\n<Subject 1> is the person in <Picture 1>. <Picture 2> is the definitive identity reference for that same person. Multiple views show one identity.\n\nsummary:\nRestore the blurry face in <Picture 1> into one sharp, photorealistic square film still using the closest matching angle of <Picture 2>.\n\nretention_analysis:\nUse <Picture 1> for composition, head position and scale, tilt, gaze, expression, performance, hair silhouette, occlusions, background and lighting. Rebuild facial detail from <Picture 2>, including the shape of the lips, eyelids, nose, eyebrows, cheekbones and jawline. Reconstruct damaged features anatomically.\n\ndetailed_description:\nPreserve the exact camera angle, face placement and apparent motion of <Subject 1> in <Picture 1>. Match the eyelid position, jaw opening and lip shape at this instant, including a resting mouth during pauses. Resolve the lips and any visible teeth naturally using the reference facial proportions. Keep closed lips closed and covered features covered. Crisp eyes and natural skin texture in the original light. One uninterrupted square photograph.",
+        1218904,
+        4096,
+        "{}"
+      ],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixH3Settings",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "pos": [
+        30,
+        1060
+      ],
+      "size": [
+        415,
+        610
+      ],
+      "title": "H3   •   Reusable restoration prompt"
+    },
+    {
+      "id": 5401,
+      "type": "VRGDGFaceFixLongGuides",
+      "title": "H3   •   Reference guides only",
+      "pos": [
+        475,
+        1060
+      ],
+      "size": [
+        390,
+        140
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixLongGuides",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "color": "#12463f",
+      "bgcolor": "#225952",
+      "inputs": [
+        {
+          "name": "anchors",
+          "type": "IMAGE",
+          "link": 503
+        },
+        {
+          "name": "face_fix_context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "link": 504
+        },
+        {
+          "name": "portrait",
+          "type": "IMAGE",
+          "link": 505
+        },
+        {
+          "name": "h3_settings",
+          "type": "VRGDG_FACE_H3_SETTINGS",
+          "link": 506,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "guides",
+          "type": "IMAGE",
+          "links": [
+            516
+          ]
+        },
+        {
+          "name": "ltx_models",
+          "type": "VRGDG_FACE_LTX_MODELS",
+          "links": [
+            507,
+            512
+          ]
+        }
+      ],
+      "widgets_values": []
+    },
+    {
+      "id": 5410,
+      "type": "MarkdownNote",
+      "pos": [
+        475,
+        1270
+      ],
+      "size": [
+        390,
+        270
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "What gets repaired",
+      "properties": {},
+      "widgets_values": [
+        "**Far faces** keeps close shots intact. For closer views choose **Far and medium faces** or **All detected faces** in group 02.\n\nSections without an eligible face pass through. Use H3 Easy for a short preview or comparisons."
+      ],
+      "color": "#273449",
+      "bgcolor": "#26384b"
+    },
+    {
+      "id": 5402,
+      "flags": {
+        "collapsed": true
+      },
+      "order": 10,
+      "mode": 0,
+      "color": "#233146",
+      "bgcolor": "#303f54",
+      "inputs": [
+        {
+          "name": "ltx_models",
+          "type": "VRGDG_FACE_LTX_MODELS",
+          "link": 507
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": [
+            514
+          ]
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "links": [
+            515
+          ]
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "links": [
+            520
+          ]
+        }
+      ],
+      "type": "VRGDGFaceFixLoadModels",
+      "widgets_values": [],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixLoadModels",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "pos": [
+        955,
+        1060
+      ],
+      "size": [
+        335,
+        110
+      ],
+      "title": "Load LTX 2.5"
+    },
+    {
+      "id": 5405,
+      "type": "VRGDGFaceFixLeadIn",
+      "title": "Add lead-in   •   Trim on output",
+      "pos": [
+        955,
+        1245
+      ],
+      "size": [
+        335,
+        175
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "crops",
+          "type": "IMAGE",
+          "link": 508
+        },
+        {
+          "name": "anchor_indices",
+          "type": "STRING",
+          "link": 509
+        },
+        {
+          "name": "face_fix_context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "link": 510
+        }
+      ],
+      "outputs": [
+        {
+          "name": "padded_crops",
+          "type": "IMAGE",
+          "links": [
+            519
+          ]
+        },
+        {
+          "name": "guide_positions",
+          "type": "STRING",
+          "links": [
+            517
+          ]
+        },
+        {
+          "name": "timing",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "links": [
+            511,
+            523
+          ]
+        },
+        {
+          "name": "source_crops",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixLeadIn",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "widgets_values": [
+        8
+      ],
+      "color": "#233146",
+      "bgcolor": "#303f54"
+    },
+    {
+      "id": 5404,
+      "type": "VRGDGFaceFixAudio",
+      "title": "Condition on source audio when available",
+      "pos": [
+        955,
+        1490
+      ],
+      "size": [
+        335,
+        160
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "face_fix_context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "link": 511
+        },
+        {
+          "name": "ltx_models",
+          "type": "VRGDG_FACE_LTX_MODELS",
+          "link": 512
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 513
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio_plan",
+          "type": "VRGDG_FACE_AUDIO",
+          "links": [
+            521
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixAudio",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "widgets_values": [
+        "Auto (LTX 2.5)"
+      ],
+      "color": "#3c304c",
+      "bgcolor": "#493e5a"
+    },
+    {
+      "id": 5343,
+      "type": "6ccfbe76-dd93-551f-8da8-1a223a12d97a",
+      "pos": [
+        1325,
+        1060
+      ],
+      "size": [
+        415,
+        630
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 514
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 515
+        },
+        {
+          "name": "optional_cond_images",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 516
+        },
+        {
+          "name": "optional_cond_image_indices",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "optional_cond_image_indices"
+          },
+          "link": 517
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "widget": {
+            "name": "frame_rate"
+          },
+          "link": 518
+        },
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 519
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 520
+        },
+        {
+          "name": "audio_plan",
+          "type": "VRGDG_FACE_AUDIO",
+          "link": 521
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            522
+          ]
+        }
+      ],
+      "properties": {
+        "proxyWidgets": [
+          [
+            "4880",
+            "optional_cond_image_indices"
+          ],
+          [
+            "1241",
+            "frame_rate"
+          ],
+          [
+            "4880",
+            "guiding_strength"
+          ],
+          [
+            "4880",
+            "temporal_overlap_cond_strength"
+          ],
+          [
+            "4880",
+            "cond_image_strength"
+          ],
+          [
+            "5359",
+            "use_custom_loras"
+          ],
+          [
+            "5359",
+            "lora_1"
+          ],
+          [
+            "5359",
+            "first_pass_strength_1"
+          ],
+          [
+            "2483",
+            "text"
+          ]
+        ],
+        "cnr_id": "comfy-core",
+        "ver": "0.27.0"
+      },
+      "widgets_values": [],
+      "color": "#3c304c",
+      "bgcolor": "#493e5a",
+      "title": "LTX   •   Singing, pauses and motion"
+    },
+    {
+      "id": 5330,
+      "type": "VRGDGFaceFixCompositeMode",
+      "pos": [
+        1830,
+        1060
+      ],
+      "size": [
+        390,
+        245
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ltx_face_frames",
+          "type": "IMAGE",
+          "link": 522
+        },
+        {
+          "name": "face_fix_context",
+          "type": "VRGDG_FACE_FIX_CONTEXT",
+          "link": 523
+        }
+      ],
+      "outputs": [
+        {
+          "name": "repaired_video_frames",
+          "type": "IMAGE",
+          "links": [
+            525
+          ]
+        },
+        {
+          "name": "applied_face_mask",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "name": "repaired_frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "ltx_crops",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixCompositeMode",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "widgets_values": [
+        "Wide face + smoothing",
+        6,
+        0.65,
+        36
+      ],
+      "color": "#3c304c",
+      "bgcolor": "#493e5a",
+      "title": "Face blend   •   Smoothing on or off"
+    },
+    {
+      "id": 5413,
+      "type": "VRGDGFaceFixLongEmit",
+      "title": "Trim overlap or pass through",
+      "pos": [
+        1830,
+        1380
+      ],
+      "size": [
+        390,
+        100
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VRGDGFaceFixLongEmit",
+        "cnr_id": "vrgdg-customnodepack"
+      },
+      "color": "#12463f",
+      "bgcolor": "#225952",
+      "inputs": [
+        {
+          "name": "window",
+          "type": "VRGDG_FACE_FIX_WINDOW",
+          "link": 524
+        },
+        {
+          "name": "repaired",
+          "type": "IMAGE",
+          "link": 525
+        }
+      ],
+      "outputs": [
+        {
+          "name": "frames_to_write",
+          "type": "IMAGE",
+          "links": [
+            526
+          ]
+        }
+      ],
+      "widgets_values": []
+    },
+    {
+      "id": 5411,
+      "type": "MarkdownNote",
+      "pos": [
+        1830,
+        1555
+      ],
+      "size": [
+        390,
+        205
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Final video",
+      "properties": {},
+      "widgets_values": [
+        "The repaired video keeps the source dimensions and uses the input soundtrack when available.\n\n**output/FaceFix/Long**\n\nChoose **Wide face** above to turn off temporal smoothing."
+      ],
+      "color": "#273449",
+      "bgcolor": "#26384b"
+    },
+    {
+      "id": 5414,
+      "type": "MarkdownNote",
+      "pos": [
+        -680,
+        0
+      ],
+      "size": [
+        640,
+        760
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "START HERE",
+      "properties": {},
+      "widgets_values": [
+        "## START HERE: what to install\n**Custom nodes**\n- [VRGDG_CustomNodePack](https://github.com/vrgamegirl19/VRGDG_CustomNodePack) with its requirements\n- [ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo). Manager will not flag this one, because Face Fix calls it internally\n- [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes)\n- [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite)\n\nUse an up-to-date ComfyUI with built-in MiniMax H3 Image support.\n\n**H3 Image models** (keep the exact filenames)\n- **diffusion_models**: [minimax_h3_image_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors)\n- **text_encoders**: [qwen3vl_32b_minimax_h3_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors)\n- **vae**: [minimax_h3_image_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors)\n- **loras**: [minimaxh3_image_Enhancer_20.safetensors](https://huggingface.co/vrgamedevgirl84/minimaxh3_image_Enhancer/resolve/main/minimaxh3_image_Enhancer_20.safetensors)\n\n**LTX 2.5 models** (log in to Hugging Face and accept the license first)\n- **diffusion_models**: [ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors)\n- **text_encoders**: [gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors)\n- **vae**: [ltx-2.5-video-vae-conv-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors)\n- **vae**: [ltx-2.5-audio-vae-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors)\n\n**Face landmarks**\n- Extract [buffalo_l.zip](https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip) so this file exists: **models/insightface/models/buffalo_l/2d106det.onnx**\n\n**Optional:** `nvidia-vfx` (NVIDIA RTX only) resizes the H3 guides with RTX VSR. Without it, Lanczos is used.\n\nIf H3 runs out of memory, lower **size** on the H3 settings node from 4096 to 2048."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      500,
+      5312,
+      0,
+      5412,
+      1,
+      "VHS_BatchManager"
+    ],
+    [
+      501,
+      5312,
+      0,
+      5331,
+      2,
+      "VHS_BatchManager"
+    ],
+    [
+      502,
+      5309,
+      0,
+      5412,
+      0,
+      "VIDEO"
+    ],
+    [
+      503,
+      5412,
+      2,
+      5401,
+      0,
+      "IMAGE"
+    ],
+    [
+      504,
+      5412,
+      3,
+      5401,
+      1,
+      "VRGDG_FACE_FIX_CONTEXT"
+    ],
+    [
+      505,
+      5408,
+      0,
+      5401,
+      2,
+      "IMAGE"
+    ],
+    [
+      506,
+      5403,
+      0,
+      5401,
+      3,
+      "VRGDG_FACE_H3_SETTINGS"
+    ],
+    [
+      507,
+      5401,
+      1,
+      5402,
+      0,
+      "VRGDG_FACE_LTX_MODELS"
+    ],
+    [
+      508,
+      5412,
+      1,
+      5405,
+      0,
+      "IMAGE"
+    ],
+    [
+      509,
+      5412,
+      4,
+      5405,
+      1,
+      "STRING"
+    ],
+    [
+      510,
+      5412,
+      3,
+      5405,
+      2,
+      "VRGDG_FACE_FIX_CONTEXT"
+    ],
+    [
+      511,
+      5405,
+      2,
+      5404,
+      0,
+      "VRGDG_FACE_FIX_CONTEXT"
+    ],
+    [
+      512,
+      5401,
+      1,
+      5404,
+      1,
+      "VRGDG_FACE_LTX_MODELS"
+    ],
+    [
+      513,
+      5412,
+      5,
+      5404,
+      2,
+      "AUDIO"
+    ],
+    [
+      514,
+      5402,
+      0,
+      5343,
+      0,
+      "MODEL"
+    ],
+    [
+      515,
+      5402,
+      1,
+      5343,
+      1,
+      "VAE"
+    ],
+    [
+      516,
+      5401,
+      0,
+      5343,
+      2,
+      "IMAGE"
+    ],
+    [
+      517,
+      5405,
+      1,
+      5343,
+      3,
+      "STRING"
+    ],
+    [
+      518,
+      5412,
+      6,
+      5343,
+      4,
+      "FLOAT"
+    ],
+    [
+      519,
+      5405,
+      0,
+      5343,
+      5,
+      "IMAGE"
+    ],
+    [
+      520,
+      5402,
+      2,
+      5343,
+      6,
+      "CLIP"
+    ],
+    [
+      521,
+      5404,
+      0,
+      5343,
+      7,
+      "VRGDG_FACE_AUDIO"
+    ],
+    [
+      522,
+      5343,
+      0,
+      5330,
+      0,
+      "IMAGE"
+    ],
+    [
+      523,
+      5405,
+      2,
+      5330,
+      1,
+      "VRGDG_FACE_FIX_CONTEXT"
+    ],
+    [
+      524,
+      5412,
+      0,
+      5413,
+      0,
+      "VRGDG_FACE_FIX_WINDOW"
+    ],
+    [
+      525,
+      5330,
+      0,
+      5413,
+      1,
+      "IMAGE"
+    ],
+    [
+      526,
+      5413,
+      0,
+      5331,
+      0,
+      "IMAGE"
+    ],
+    [
+      527,
+      5412,
+      7,
+      5331,
+      1,
+      "AUDIO"
+    ],
+    [
+      528,
+      5412,
+      6,
+      5331,
+      4,
+      "FLOAT"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01    Video and portrait",
+      "bounding": [
+        0,
+        0,
+        970,
+        920
+      ],
+      "color": "#298675",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02    Automatic batches",
+      "bounding": [
+        1000,
+        0,
+        475,
+        920
+      ],
+      "color": "#30749b",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03    Finished video",
+      "bounding": [
+        1505,
+        0,
+        610,
+        920
+      ],
+      "color": "#328562",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04    H3 reference settings",
+      "bounding": [
+        0,
+        955,
+        895,
+        845
+      ],
+      "color": "#816195",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "05    LTX 2.5 motion and audio",
+      "bounding": [
+        925,
+        955,
+        845,
+        845
+      ],
+      "color": "#426fa3",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "06    Blend and trim",
+      "bounding": [
+        1800,
+        955,
+        450,
+        845
+      ],
+      "color": "#318374",
+      "font_size": 26,
+      "flags": {}
+    }
+  ],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "6ccfbe76-dd93-551f-8da8-1a223a12d97a",
+        "version": 1,
+        "state": {
+          "lastGroupId": 17,
+          "lastNodeId": 5406,
+          "lastLinkId": 458,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "LTX",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -1121,
+            551,
+            232,
+            332
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            140,
+            611,
+            128,
+            68
+          ]
+        },
+        "inputs": [
+          {
+            "id": "6c7ab648-0d65-415b-9028-33aab127fdff",
+            "name": "model",
+            "type": "MODEL",
+            "linkIds": [
+              27,
+              416
+            ],
+            "localized_name": "model",
+            "pos": [
+              -913,
+              575
+            ]
+          },
+          {
+            "id": "cf53d852-b5c9-4aee-b245-6a15bd619c82",
+            "name": "vae",
+            "type": "VAE",
+            "linkIds": [
+              31,
+              43,
+              41
+            ],
+            "localized_name": "vae",
+            "pos": [
+              -913,
+              595
+            ]
+          },
+          {
+            "id": "95dca636-e4c4-4dca-b87d-f81913ecf880",
+            "name": "optional_cond_images",
+            "type": "IMAGE",
+            "linkIds": [
+              37
+            ],
+            "localized_name": "optional_cond_images",
+            "shape": 7,
+            "pos": [
+              -913,
+              615
+            ]
+          },
+          {
+            "id": "b0f20d22-74de-4ca1-a3b3-ab82217484fe",
+            "name": "optional_cond_image_indices",
+            "type": "STRING",
+            "linkIds": [
+              360
+            ],
+            "localized_name": "optional_cond_image_indices",
+            "shape": 7,
+            "pos": [
+              -913,
+              635
+            ]
+          },
+          {
+            "id": "e9c09b17-9a14-4d57-92db-82f8d5866106",
+            "name": "frame_rate",
+            "type": "FLOAT",
+            "linkIds": [
+              23
+            ],
+            "localized_name": "frame_rate",
+            "pos": [
+              -913,
+              655
+            ]
+          },
+          {
+            "id": "0a848037-9f67-4546-bd2d-82afaa53617c",
+            "name": "pixels",
+            "type": "IMAGE",
+            "linkIds": [
+              42
+            ],
+            "localized_name": "pixels",
+            "pos": [
+              -913,
+              675
+            ]
+          },
+          {
+            "id": "275f069d-c6c5-4611-85ee-e4dd6aba5f97",
+            "name": "clip",
+            "type": "CLIP",
+            "linkIds": [
+              26,
+              458
+            ],
+            "localized_name": "clip",
+            "pos": [
+              -913,
+              695
+            ]
+          },
+          {
+            "id": "0c6f3107-cc2b-49e9-8f99-34e4bcde08db",
+            "name": "guiding_strength",
+            "type": "FLOAT",
+            "linkIds": [
+              405
+            ],
+            "pos": [
+              -913,
+              715
+            ]
+          },
+          {
+            "id": "87b4430f-dcce-4c21-8f30-151bc0ab5c30",
+            "name": "temporal_overlap_cond_strength",
+            "type": "FLOAT",
+            "linkIds": [
+              406
+            ],
+            "pos": [
+              -913,
+              735
+            ]
+          },
+          {
+            "id": "9c0c2f13-caab-47e3-ad69-e3f0e8bdd7d2",
+            "name": "cond_image_strength",
+            "type": "FLOAT",
+            "linkIds": [
+              407
+            ],
+            "pos": [
+              -913,
+              755
+            ]
+          },
+          {
+            "id": "b54aa755-101d-42b5-b05c-9f86e653630f",
+            "name": "use_custom_loras",
+            "type": "BOOLEAN",
+            "linkIds": [
+              413
+            ],
+            "pos": [
+              -913,
+              775
+            ]
+          },
+          {
+            "id": "d5a1446d-28b9-4f06-a7ee-4b2356eaa276",
+            "name": "lora_1",
+            "type": "COMBO",
+            "linkIds": [
+              415
+            ],
+            "pos": [
+              -913,
+              795
+            ]
+          },
+          {
+            "id": "707619c4-20eb-4698-9a1e-8d1e02db507e",
+            "name": "first_pass_strength_1",
+            "type": "FLOAT",
+            "linkIds": [
+              418
+            ],
+            "pos": [
+              -913,
+              815
+            ]
+          },
+          {
+            "id": "483db251-c697-4188-8532-88de3dec284f",
+            "name": "audio_plan",
+            "type": "VRGDG_FACE_AUDIO",
+            "linkIds": [
+              450
+            ],
+            "pos": [
+              -913,
+              835
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "3ffff2f9-51bb-48ae-88e6-7e62c1adc419",
+            "name": "IMAGE",
+            "type": "IMAGE",
+            "linkIds": [
+              361
+            ],
+            "localized_name": "IMAGE",
+            "pos": [
+              164,
+              635
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 4637,
+            "type": "KSamplerSelect",
+            "pos": [
+              -490,
+              800
+            ],
+            "size": [
+              270,
+              60
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "SAMPLER",
+                "name": "SAMPLER",
+                "type": "SAMPLER",
+                "links": [
+                  33
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "KSamplerSelect"
+            },
+            "widgets_values": [
+              "euler_ancestral"
+            ]
+          },
+          {
+            "id": 4896,
+            "type": "ManualSigmas",
+            "pos": [
+              -480,
+              1060
+            ],
+            "size": [
+              270,
+              60
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "SIGMAS",
+                "name": "SIGMAS",
+                "type": "SIGMAS",
+                "links": [
+                  34
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "ManualSigmas"
+            },
+            "widgets_values": [
+              "0.909375, 0.725, 0.421875, 0.0"
+            ]
+          },
+          {
+            "id": 4878,
+            "type": "CFGGuider",
+            "pos": [
+              -850,
+              200
+            ],
+            "size": [
+              270,
+              100
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 27
+              },
+              {
+                "localized_name": "positive",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "link": 28
+              },
+              {
+                "localized_name": "negative",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "link": 29
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "GUIDER",
+                "name": "GUIDER",
+                "type": "GUIDER",
+                "links": [
+                  35
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "CFGGuider"
+            },
+            "widgets_values": [
+              1
+            ]
+          },
+          {
+            "id": 1241,
+            "type": "LTXVConditioning",
+            "pos": [
+              -850,
+              350
+            ],
+            "size": [
+              270,
+              80
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "positive",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "link": 24
+              },
+              {
+                "localized_name": "negative",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "link": 25
+              },
+              {
+                "localized_name": "frame_rate",
+                "name": "frame_rate",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "frame_rate"
+                },
+                "link": 23
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "positive",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "links": [
+                  28,
+                  451
+                ]
+              },
+              {
+                "localized_name": "negative",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "links": [
+                  29,
+                  452
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "LTXVConditioning"
+            },
+            "widgets_values": [
+              25
+            ]
+          },
+          {
+            "id": 5290,
+            "type": "VAEEncode",
+            "pos": [
+              -740,
+              490
+            ],
+            "size": [
+              140,
+              50
+            ],
+            "flags": {},
+            "order": 8,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "pixels",
+                "name": "pixels",
+                "type": "IMAGE",
+                "link": 42
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 43
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "links": [
+                  36,
+                  38
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "VAEEncode"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 5289,
+            "type": "VAEDecode",
+            "pos": [
+              -60,
+              200
+            ],
+            "size": [
+              140,
+              50
+            ],
+            "flags": {},
+            "order": 7,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "samples",
+                "name": "samples",
+                "type": "LATENT",
+                "link": 40
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 41
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  361
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "VAEDecode"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 4638,
+            "type": "RandomNoise",
+            "pos": [
+              -490,
+              920
+            ],
+            "size": [
+              270,
+              90
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "NOISE",
+                "name": "NOISE",
+                "type": "NOISE",
+                "links": [
+                  32
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "RandomNoise"
+            },
+            "widgets_values": [
+              42,
+              "fixed"
+            ]
+          },
+          {
+            "id": 5359,
+            "type": "VRGDGFaceFixOptionalLora",
+            "pos": [
+              -550,
+              -100
+            ],
+            "size": [
+              420,
+              130
+            ],
+            "flags": {},
+            "order": 9,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 416
+              },
+              {
+                "localized_name": "use_custom_loras",
+                "name": "use_custom_loras",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "use_custom_loras"
+                },
+                "link": 413
+              },
+              {
+                "localized_name": "lora_1",
+                "name": "lora_1",
+                "type": "COMBO",
+                "widget": {
+                  "name": "lora_1"
+                },
+                "link": 415
+              },
+              {
+                "localized_name": "first_pass_strength_1",
+                "name": "first_pass_strength_1",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "first_pass_strength_1"
+                },
+                "link": 418
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "links": [
+                  417
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "vrgdg-customnodepack",
+              "Node name for S&R": "VRGDGFaceFixOptionalLora"
+            },
+            "widgets_values": [
+              false,
+              "[none]",
+              1
+            ]
+          },
+          {
+            "id": 2483,
+            "type": "CLIPTextEncode",
+            "pos": [
+              -1020,
+              970
+            ],
+            "size": [
+              400,
+              200
+            ],
+            "flags": {
+              "collapsed": false
+            },
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 26
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "links": [
+                  24
+                ]
+              }
+            ],
+            "title": "LTX performance prompt",
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+              "The camera follows the performer in the source footage. Their gaze, head turns, expression and facial movements follow the original performance in the same light. During visible singing, the lips and jaw articulate each syllable in time with the audible lead vocal, opening naturally on sustained notes. Between vocal phrases and through instrumental passages, the mouth rests naturally in its original position. When the performer is listening or silent, the lips stay relaxed and follow the source expression."
+            ]
+          },
+          {
+            "id": 4880,
+            "type": "VRGDGFaceFixSampler",
+            "pos": [
+              -530,
+              200
+            ],
+            "size": [
+              380,
+              585
+            ],
+            "flags": {},
+            "order": 6,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 417
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 31
+              },
+              {
+                "localized_name": "noise",
+                "name": "noise",
+                "type": "NOISE",
+                "link": 32
+              },
+              {
+                "localized_name": "sampler",
+                "name": "sampler",
+                "type": "SAMPLER",
+                "link": 33
+              },
+              {
+                "localized_name": "sigmas",
+                "name": "sigmas",
+                "type": "SIGMAS",
+                "link": 34
+              },
+              {
+                "localized_name": "guider",
+                "name": "guider",
+                "type": "GUIDER",
+                "link": 35
+              },
+              {
+                "localized_name": "latents",
+                "name": "latents",
+                "type": "LATENT",
+                "link": 36
+              },
+              {
+                "localized_name": "optional_cond_images",
+                "name": "optional_cond_images",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": 37
+              },
+              {
+                "localized_name": "optional_guiding_latents",
+                "name": "optional_guiding_latents",
+                "shape": 7,
+                "type": "LATENT",
+                "link": 38
+              },
+              {
+                "localized_name": "optional_positive_conditionings",
+                "name": "optional_positive_conditionings",
+                "shape": 7,
+                "type": "CONDITIONING",
+                "link": null
+              },
+              {
+                "localized_name": "optional_negative_index_latents",
+                "name": "optional_negative_index_latents",
+                "shape": 7,
+                "type": "LATENT",
+                "link": null
+              },
+              {
+                "localized_name": "optional_normalizing_latents",
+                "name": "optional_normalizing_latents",
+                "shape": 7,
+                "type": "LATENT",
+                "link": null
+              },
+              {
+                "name": "audio_plan",
+                "localized_name": "audio_plan",
+                "type": "VRGDG_FACE_AUDIO",
+                "shape": 7,
+                "link": 450
+              },
+              {
+                "name": "positive",
+                "localized_name": "positive",
+                "type": "CONDITIONING",
+                "shape": 7,
+                "link": 451
+              },
+              {
+                "name": "negative",
+                "localized_name": "negative",
+                "type": "CONDITIONING",
+                "shape": 7,
+                "link": 452
+              },
+              {
+                "localized_name": "guiding_strength",
+                "name": "guiding_strength",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "guiding_strength"
+                },
+                "link": 405
+              },
+              {
+                "localized_name": "temporal_overlap_cond_strength",
+                "name": "temporal_overlap_cond_strength",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "temporal_overlap_cond_strength"
+                },
+                "link": 406
+              },
+              {
+                "localized_name": "cond_image_strength",
+                "name": "cond_image_strength",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "cond_image_strength"
+                },
+                "link": 407
+              },
+              {
+                "localized_name": "optional_cond_image_indices",
+                "name": "optional_cond_image_indices",
+                "shape": 7,
+                "type": "STRING",
+                "widget": {
+                  "name": "optional_cond_image_indices"
+                },
+                "link": 360
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "denoised_output",
+                "name": "denoised_output",
+                "type": "LATENT",
+                "links": [
+                  40
+                ]
+              }
+            ],
+            "properties": {
+              "cnr_id": "vrgdg-customnodepack",
+              "Node name for S&R": "VRGDGFaceFixSampler"
+            },
+            "widgets_values": [
+              56,
+              24,
+              0.3,
+              0.5,
+              0.5,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1000,
+              "0,16,32,48"
+            ]
+          },
+          {
+            "id": 5406,
+            "type": "CLIPTextEncode",
+            "pos": [
+              -1020,
+              1240
+            ],
+            "size": [
+              400,
+              200
+            ],
+            "flags": {
+              "collapsed": false
+            },
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 458
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "links": [
+                  25
+                ]
+              }
+            ],
+            "title": "LTX negative prompt",
+            "properties": {
+              "cnr_id": "comfy-core",
+              "ver": "0.27.0",
+              "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+              ""
+            ]
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 32,
+            "origin_id": 4638,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 2,
+            "type": "NOISE"
+          },
+          {
+            "id": 33,
+            "origin_id": 4637,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 3,
+            "type": "SAMPLER"
+          },
+          {
+            "id": 34,
+            "origin_id": 4896,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 4,
+            "type": "SIGMAS"
+          },
+          {
+            "id": 35,
+            "origin_id": 4878,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 5,
+            "type": "GUIDER"
+          },
+          {
+            "id": 36,
+            "origin_id": 5290,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 6,
+            "type": "LATENT"
+          },
+          {
+            "id": 38,
+            "origin_id": 5290,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 8,
+            "type": "LATENT"
+          },
+          {
+            "id": 28,
+            "origin_id": 1241,
+            "origin_slot": 0,
+            "target_id": 4878,
+            "target_slot": 1,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 29,
+            "origin_id": 1241,
+            "origin_slot": 1,
+            "target_id": 4878,
+            "target_slot": 2,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 24,
+            "origin_id": 2483,
+            "origin_slot": 0,
+            "target_id": 1241,
+            "target_slot": 0,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 25,
+            "origin_id": 5406,
+            "origin_slot": 0,
+            "target_id": 1241,
+            "target_slot": 1,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 40,
+            "origin_id": 4880,
+            "origin_slot": 0,
+            "target_id": 5289,
+            "target_slot": 0,
+            "type": "LATENT"
+          },
+          {
+            "id": 27,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 4878,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 31,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 4880,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 43,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 5290,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 41,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 5289,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 37,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 4880,
+            "target_slot": 7,
+            "type": "IMAGE"
+          },
+          {
+            "id": 360,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 4880,
+            "target_slot": 18,
+            "type": "STRING"
+          },
+          {
+            "id": 23,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 1241,
+            "target_slot": 2,
+            "type": "FLOAT"
+          },
+          {
+            "id": 42,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 5290,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 26,
+            "origin_id": -10,
+            "origin_slot": 6,
+            "target_id": 2483,
+            "target_slot": 0,
+            "type": "CLIP"
+          },
+          {
+            "id": 361,
+            "origin_id": 5289,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 405,
+            "origin_id": -10,
+            "origin_slot": 7,
+            "target_id": 4880,
+            "target_slot": 15,
+            "type": "FLOAT"
+          },
+          {
+            "id": 406,
+            "origin_id": -10,
+            "origin_slot": 8,
+            "target_id": 4880,
+            "target_slot": 16,
+            "type": "FLOAT"
+          },
+          {
+            "id": 407,
+            "origin_id": -10,
+            "origin_slot": 9,
+            "target_id": 4880,
+            "target_slot": 17,
+            "type": "FLOAT"
+          },
+          {
+            "id": 413,
+            "origin_id": -10,
+            "origin_slot": 10,
+            "target_id": 5359,
+            "target_slot": 1,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 415,
+            "origin_id": -10,
+            "origin_slot": 11,
+            "target_id": 5359,
+            "target_slot": 2,
+            "type": "COMBO"
+          },
+          {
+            "id": 416,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 5359,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 417,
+            "origin_id": 5359,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 418,
+            "origin_id": -10,
+            "origin_slot": 12,
+            "target_id": 5359,
+            "target_slot": 3,
+            "type": "FLOAT"
+          },
+          {
+            "id": 450,
+            "origin_id": -10,
+            "origin_slot": 13,
+            "target_id": 4880,
+            "target_slot": 12,
+            "type": "VRGDG_FACE_AUDIO"
+          },
+          {
+            "id": 451,
+            "origin_id": 1241,
+            "origin_slot": 0,
+            "target_id": 4880,
+            "target_slot": 13,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 452,
+            "origin_id": 1241,
+            "origin_slot": 1,
+            "target_id": 4880,
+            "target_slot": 14,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 458,
+            "origin_id": -10,
+            "origin_slot": 6,
+            "target_id": 5406,
+            "target_slot": 0,
+            "type": "CLIP"
+          }
+        ],
+        "extra": {}
+      }
+    ]
+  },
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.52,
+      "offset": [
+        725,
+        75
+      ]
+    },
+    "frontendVersion": "1.45.20",
+    "VHS_latentpreview": true,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": false,
+    "VHS_KeepIntermediate": false
+  },
+  "version": 0.4
+}

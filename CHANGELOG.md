@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add Face Fix H3 Long with overlapping VHS batches, per-batch audio for LTX and one final video. Include Easy and Long API graphs and a [usage guide](optional_nodes/face_fix/workflows/AGENT_GUIDE.md).
+
+- Add the Face Fix H3 Easy workflow and its nodes (`face_fix/VRGDG_FaceFixH3Nodes.py`): H3 Image portrait guides, LTX lead-in, input audio, sampler, optional LoRA, face composite and crop comparisons. It runs without the Video Builder.
+- Shot-aware Face Fix Prepare: add `crop_size` (512 or 1024) and `stabilize_tracking`, and stop detector tiles from cutting off faces.
 - Add the MiniMax H3 DMAD + Long Scenes (2 Pass) workflow to `ltx_minimax_tools/workflows/`, generated from the Video Builder's own graph by `ltx_minimax_tools/scripts/export_dmad_long_scene_workflow.py`.
 - Add `ltx_minimax_tools/MiniMaxH3LongScene/`: VRGDG H3 Pass 2 Prompt (No Lyric Times) and the song / built-in audio switch (Audio Source, Lock Song, Video Soundtrack).
 - Copy all eight optional node packs from `Beta2.0` commit `99c01f6`.

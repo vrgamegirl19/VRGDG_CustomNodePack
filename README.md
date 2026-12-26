@@ -1,6 +1,6 @@
 # VRGDG Custom Node Pack
 
-**171 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
+**185 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
 
 Build face-repair workflows, process long videos, prepare music and speech, create prompts, train LoRAs, and add practical image, text, JSON, and batch utilities to your ComfyUI workflows.
 
@@ -8,7 +8,7 @@ Build face-repair workflows, process long videos, prepare music and speech, crea
 
 | Node group | Nodes | Features |
 | --- | ---: | --- |
-| Face Fix & Video Enhance | 20 | Face detection and tracking, repair crops, enhancement anchors, video restoration, and image paste-back |
+| Face Fix & Video Enhance | 34 | Face detection and tracking, repair crops, enhancement anchors, MiniMax H3 portrait-guided repair, video restoration, and image paste-back |
 | General Utilities | 70 | Text and JSON tools, image switches, film grain, sharpening, color matching, LUTs, image/video comparison, and audio splitting |
 | Local LLMs | 6 | Qwen prompt generation, VLM and GGUF tools, local LLM connections, and llama.cpp diagnostics |
 | Long Video | 12 | Overlapping video batches, audio windows, long-video loading, and LongShot planning tools |
@@ -56,6 +56,8 @@ Right-click the ComfyUI canvas and search for the node you want to use. Node cat
 Start with one of the included workflows:
 
 - [Face Fix](optional_nodes/face_fix/workflows/VRGDG_FaceFix_Workflow.json)
+- [Face Fix H3 Easy](optional_nodes/face_fix/workflows/VRGDG_FaceFix_H3_Easy.json) repairs short clips and shows guide previews and before/after comparisons.
+- [Face Fix H3 Long](optional_nodes/face_fix/workflows/VRGDG_FaceFix_H3_Long.json) processes a longer video in overlapping batches and saves one MP4. The [Face Fix guide](optional_nodes/face_fix/workflows/AGENT_GUIDE.md) covers both API graphs and how to monitor batches.
 - [Match Grain — Image](optional_nodes/general_utilities/workflows/match%20grain/Match_Grain_Image.json)
 - [Match Grain — Video](optional_nodes/general_utilities/workflows/match%20grain/Match_Grain_Video.json)
 - [MiniMax H3 DMAD + Long Scenes (2 Pass)](optional_nodes/ltx_minimax_tools/workflows/MiniMaxH3_DMAD_LongScene_2Pass.json)
@@ -71,6 +73,7 @@ Download a workflow JSON and drag it onto the ComfyUI canvas. Install any additi
 
 Each tool has its own model and runtime requirements. Generation model weights are separate downloads; the pack includes the bundled face-detection assets.
 
+- **Face Fix H3 Easy and Long** require [ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo), [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes), [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite) and a ComfyUI version with MiniMax H3 Image support. The Video Builder is not needed. Each canvas has a START HERE note with links to the model files.
 - **LTX looping:** requires [ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo).
 - **MiniMax H3 DMAD + Long Scenes workflow:** also requires [VRGameDevGirl's AI Video Builder](https://github.com/vrgamegirl19/comfyui-vrgamedevgirl) (VRGDG H3 Chunked Pass 2 and the latent upscaler loader), [Comfyui_Minimax_h3_latent_Upscaler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler), ComfyUI-KJNodes and ComfyUI-VideoHelperSuite. The workflow's first note lists the model files.
 - **MiniMax H3 + AnyFlow 2.0 Fast 2 Pass workflow:** uses NVIDIA's own AnyFlow 2.0 nodes (`AnyFlow2LoraLoader`, `AnyFlow2Sigmas`), which are not part of this pack. Install them from the `anyflow2-comfyui` branch of [NVlabs/AnyFlow](https://github.com/NVlabs/AnyFlow/tree/anyflow2-comfyui) (`git clone -b anyflow2-comfyui --single-branch https://github.com/NVlabs/AnyFlow AnyFlow2`), and put the `.pt` LoRAs from [dc-ai/AnyFlow2-LoRA-Collections](https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections) in `models/loras`. It also requires [VRGameDevGirl's AI Video Builder](https://github.com/vrgamegirl19/comfyui-vrgamedevgirl) (Image + Reference to Video, audio drive, latent upscale), ComfyUI-KJNodes, [comfyui-minimax-h3-audio-T8](https://github.com/T8mars/comfyui-minimax-h3-audio-T8) and ComfyUI-VideoHelperSuite. The workflow's START HERE note lists the model files and settings.
