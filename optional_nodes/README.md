@@ -24,6 +24,10 @@ Packs can be installed alongside the main pack and each other.
 | `music_audio` | 19 | YuE2, SheetSage2, MiniMax Music 3 helpers, VoxCPM2, audio load/save |
 | `ui_tools` | 10 | Video Editor, Prompt Creator V1/V2, Start Image Storyboard, Node Canvas |
 
+## Post process scripts
+
+[`PostProcessScripts`](PostProcessScripts/README.md) holds scripts you run on a finished video. It has no nodes and is not loaded by ComfyUI. It includes 90s Vibe FX, with a skill for AI agents.
+
 ## Workflows that need more than one pack
 
 - LTX 2.3 V5.x workflows (in the main `Workflows/`): `general_utilities`, `ui_tools`, `llm_nodes`

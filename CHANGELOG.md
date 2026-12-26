@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `PostProcessScripts` for finished videos, starting with [90s Vibe FX](optional_nodes/PostProcessScripts/README.md): Beyond Control and a 90s MTV film look in one GPU pass, with an agent skill and a drag-and-drop file for Windows.
+
 - Protect faces leaving the video frame in Face Fix H3 Easy and Long. Skip clipped guides, smooth changes in repair strength and keep the original frames on either side of a detected cut.
 
 - Add two-way close-up guidance and distance fades to Face Fix H3 Easy and Long. Preserve the original timings when the new controls are disabled.
