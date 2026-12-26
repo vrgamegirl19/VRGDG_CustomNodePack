@@ -8,6 +8,18 @@ Install VRGDG CustomNodePack with its requirements, ComfyUI-LTXVideo, ComfyUI-KJ
 
 For the UI, open the JSON without the `_API` suffix. For automation, load the matching `_API.json` as the prompt object. Replace the empty video and image fields as described below. Submit it to ComfyUI with `POST /prompt` and a body containing the `prompt` object. Keep the same client ID to follow requeues. Check execution errors as well as completed outputs. The API files use different video inputs because Easy accepts a VHS file path and Long uses the core Load Video node.
 
+H3 Image generates guides at **2048 × 2048** by default. Set **size** on the H3 settings node (API field `5403.inputs.size`) to `4096` to use the previous resolution. Easy and Long keep their **512 × 512** LTX face crops.
+
+## Which faces get repaired
+
+With **Far faces** and a reliable track, the face receives the full repair up to 7% of the frame width. The repair fades linearly to zero at 9%. At 8%, the repair and the original contribute equally in the face center. Larger faces keep their original pixels. This applies to Face only, Wide face and Wide face + smoothing. The feather setting separately softens the outer edge of the mask. The distance setting follows face size, so a blurry close-up may still be skipped.
+
+## Keeping facial jewelry
+
+If the performer wears facial jewelry, add it to the H3 prompt before queuing (`5403.inputs.prompt`). A blurred face may hide small details even when the portrait shows them. Name the pieces, their size, material and placement. Only describe jewelry visible in the reference. For example, “Match the tiny silver stud on her right nostril and the silver horseshoe septum ring with two ball tips in Picture 2. Keep their scale and placement when visible.”
+
+Use **Preview all anchors** in Easy to check the result. For a single missed detail, copy the full prompt, add the specific correction, and put it in `frame_prompts` under the source frame number as a JSON string. This replaces the whole prompt for that frame. Keep the override for the render. The preview index counts eligible guides from zero and can differ from the frame number. In Long, frame numbers restart in each overlapping batch. Use the main prompt for jewelry throughout the video.
+
 ## H3 Long
 
 For a long edit with one main performer, open [H3 Long](VRGDG_FaceFix_H3_Long.json) after restarting ComfyUI. Upload the video and portrait in group 01. Leave the cap at **0** for the entire video. Press **Queue once** and keep ComfyUI running. The VHS batch manager queues the next pass automatically. Group 03 shows the finished MP4 under `output/FaceFix/Long/`. Use Easy on a short clip for guide previews and comparisons.

@@ -161,14 +161,14 @@ class VRGDGFaceFixH3Settings:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "prompt": ("STRING", {"default": H3_PROMPT, "multiline": True}),
+            "prompt": ("STRING", {"default": H3_PROMPT, "multiline": True, "tooltip": "For facial jewelry, specify each piece, its material and placement as seen in the portrait. Only describe jewelry the person wears."}),
             "seed": ("INT", {"default": 1218904, "min": 0, "max": 0xffffffffffffffff}),
-            "size": ("INT", {"default": 4096, "min": 1024, "max": 4096, "step": 32}),
+            "size": ("INT", {"default": 2048, "min": 1024, "max": 4096, "step": 32}),
             "frame_prompts": ("STRING", {"default": "{}", "multiline": True,
                 "tooltip": "Optional JSON mapping source frame numbers to complete replacement prompts. Frame numbers start at 0 in the loaded clip."}),
         }}
 
-    def settings(self, prompt=H3_PROMPT, seed=1218904, size=4096, frame_prompts="{}"):
+    def settings(self, prompt=H3_PROMPT, seed=1218904, size=2048, frame_prompts="{}"):
         overrides = json.loads(frame_prompts.strip() or "{}")
         if not isinstance(overrides, dict) or any(
             not k.isdecimal() or not isinstance(v, str) or not v.strip() for k, v in overrides.items()
@@ -839,7 +839,10 @@ def _face_composite(frames, context, fade_percent, *, wide=False, smooth=False):
         alpha = _face_alpha(contour, h, w, fade_percent, original, shift, wide=wide, protect=protect)
         if alpha is None:
             continue
-        mask = torch.as_tensor(alpha, device=source.device, dtype=source.dtype)
+        # Feathering shapes the edge. The tracker fades the whole repair as
+        # the face moves out of range or tracking confidence drops.
+        strength = min(1.0, float(entries[index]["strength"]))
+        mask = torch.as_tensor(alpha, device=source.device, dtype=source.dtype) * strength
         # Apply the offset and resize in one pass to avoid softening the eyes.
         theta = face.new_tensor([[[1, 0, -2 * shift[0]], [0, 1, -2 * shift[1]]]],
                                 device=source.device, dtype=torch.float32)
