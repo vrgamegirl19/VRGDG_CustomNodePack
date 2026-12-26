@@ -6,9 +6,9 @@
 
 [Demos](#demos) · [Workflows](#pick-a-workflow) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Limits](#when-to-use-the-normal-version) · [Repair a finished video](#repair-a-video-you-already-have)
 
-<a href="demo/rink_booth.mp4"><img src="demo/rink_booth.webp" width="100%" alt="A singer on roller skates far from the camera. Left: the normal pass 2, with a smeared face. Right: the same shot with the face fix, with a clear face."></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/rink_booth.mp4"><img src="demo/rink_booth.webp" width="100%" alt="A singer on roller skates far from the camera. Left: the normal pass 2, with a smeared face. Right: the same shot with the face fix, with a clear face."></a>
 
-<sub>Left: normal pass 2. Right: with face fix. <a href="demo/rink_booth.mp4">Watch with sound</a></sub>
+<sub>Left: normal pass 2. Right: with face fix. <a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/rink_booth.mp4">Watch with sound</a></sub>
 
 </div>
 
@@ -24,29 +24,29 @@ Each demo plays the full shot, zooms in on the face, then repeats the zoom at ha
 
 These shots are from *I Missed Me*, made with the same face fix settings that are in both workflows.
 
-<a href="demo/rink_floor.mp4"><img src="demo/rink_floor.webp" width="100%" alt="Side by side: the singer skates toward the camera"></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/rink_floor.mp4"><img src="demo/rink_floor.webp" width="100%" alt="Side by side: the singer skates toward the camera"></a>
 
-<a href="demo/rink_mural.mp4"><img src="demo/rink_mural.webp" width="100%" alt="Side by side: the singer skates past a painted mural"></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/rink_mural.mp4"><img src="demo/rink_mural.webp" width="100%" alt="Side by side: the singer skates past a painted mural"></a>
 
-<a href="demo/rink_chorus.mp4"><img src="demo/rink_chorus.webp" width="100%" alt="Side by side: the singer sings the chorus in front of the DJ booth"></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/rink_chorus.mp4"><img src="demo/rink_chorus.webp" width="100%" alt="Side by side: the singer sings the chorus in front of the DJ booth"></a>
 
 ### HQ workflow
 
 One run of the shared HQ workflow, with no edits afterwards.
 
-<a href="demo/test_hq.mp4"><img src="demo/test_hq.webp" width="100%" alt="Side by side: HQ workflow, a woman walks through a sunroom with balloons"></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/test_hq.mp4"><img src="demo/test_hq.webp" width="100%" alt="Side by side: HQ workflow, a woman walks through a sunroom with balloons"></a>
 
 ### Low VRAM workflow
 
 One run of the shared LowVRAM workflow, with no edits afterwards. In the normal version her mouth stays shut. With the face fix she sings the line.
 
-<a href="demo/test_lowvram.mp4"><img src="demo/test_lowvram.webp" width="100%" alt="Side by side: LowVRAM workflow, the same sunroom scene"></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/test_lowvram.mp4"><img src="demo/test_lowvram.webp" width="100%" alt="Side by side: LowVRAM workflow, the same sunroom scene"></a>
 
 ### Made on a 12 GB card
 
 A shot from *Maybe*, rendered on a 12 GB graphics card with a 4-step DMAD pass 1. It used the earlier script version of this face fix.
 
-<a href="demo/maybe_12gb.mp4"><img src="demo/maybe_12gb.webp" width="100%" alt="Side by side: a woman looks back over her shoulder in a doorway"></a>
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@d495c1c/optional_nodes/face_fix/demo/maybe_12gb.mp4"><img src="demo/maybe_12gb.webp" width="100%" alt="Side by side: a woman looks back over her shoulder in a doorway"></a>
 
 ## Pick a workflow
 
