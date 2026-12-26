@@ -151,6 +151,46 @@ class FaceFixH3Tests(unittest.TestCase):
                     self.assertTrue(torch.equal(result[4:6], source[4:6]))
                     self.assertEqual(count, 8)
 
+    def test_extended_exit_keeps_current_motion_and_reaches_original_on_target(self):
+        try:
+            import cv2
+            import numpy as np
+            import torch
+        except ImportError:
+            self.skipTest("Requires the ComfyUI runtime")
+        # Source indices 180..197. Frame 182 is the first close-up.
+        weights = [.20, .11] + [0.] * 16
+        entries = [dict(box=[0, 0, 64, 64], verified=True, shot_id=1, tracking_strength=1.,
+                        strength=s, distance_strength=s) for s in weights]
+        frames = torch.arange(1, 20, dtype=torch.float32).view(-1, 1, 1, 1).expand(-1, 64, 64, 3) / 20
+        ctx = dict(entries=entries, original_frames=torch.zeros_like(frames[1:]), ltx_frame_offset=1)
+        points = np.full((106, 2), .5, dtype=np.float32)
+        points[:4] = [[.5, .75], [.3, .5], [.7, .5], [.5, .3]]
+        with patch.object(fix, "_landmarks", return_value=points):
+            result, masks, count, raw = fix.VRGDGFaceFixCompositeMode().composite(
+                frames, ctx, "Wide face + smoothing", 6, .65, 36, extra_fade_frames=14)
+        expected = (16 - torch.arange(18)).clamp(min=0) * (.20 / 16)
+        torch.testing.assert_close(masks[:, 32, 32], expected)
+        torch.testing.assert_close(result[:, 32, 32, 0], expected * frames[1:, 32, 32, 0])
+        self.assertTrue(torch.equal(raw, frames[1:]))
+        self.assertTrue(torch.equal(result[16:], ctx["original_frames"][16:]))
+        self.assertEqual(count, 16)
+        self.assertEqual([e["strength"] for e in entries], weights)
+
+    def test_optional_fade_only_extends_continuous_verified_exits(self):
+        entries = [dict(box=[0, 0, 64, 64], verified=True, shot_id=1, tracking_strength=1.,
+                        strength=s, distance_strength=s) for s in [1., .25, 0., 0., 0., 0.]]
+        self.assertIs(fix._extend_distance_fades(entries, 0), entries)
+        self.assertEqual(fix._extend_distance_fades(entries[2:], 2), entries[2:])
+        for change in (dict(box=None), dict(verified=False), dict(unconfirmed=True),
+                       dict(hard_cut=True), dict(shot_id=2), dict(tracking_strength=0),
+                       dict(distance_strength=.5, strength=.5)):
+            with self.subTest(change=change):
+                interrupted = entries[:3] + [dict(entries[3], **change)] + entries[4:]
+                self.assertEqual(fix._extend_distance_fades(interrupted, 3), interrupted)
+        entries[2]["tracking_strength"] = .5
+        self.assertAlmostEqual(fix._extend_distance_fades(entries, 3)[2]["strength"], .3)
+
     def test_face_only_mask(self):
         try:
             import numpy as np
@@ -225,6 +265,78 @@ class FaceFixH3Tests(unittest.TestCase):
         self.assertEqual(clips[0]["start_index"], 0)
         self.assertEqual(clips[1]["start_index"], 32 / 24)
         self.assertAlmostEqual(clips[-1]["start_index"] + clips[-1]["duration"], 337 / 24)
+
+    def test_exit_ramp_uses_existing_guides_and_padded_source_times(self):
+        entries = [dict(verified=True, box=[0, 0, 64, 64], tracking_strength=1.,
+                        strength=float(138 <= i < 182), distance_strength=float(138 <= i < 182))
+                   for i in range(260)]
+        offset = 13
+        guides = [offset + i for i in (112, 138, 144, 160, 176)]
+        # The initial far face appears after a cut, not a continuous approach.
+        entries[138]["hard_cut"] = True
+        ramp = fix._closeup_ramp(entries, offset, guides, 32, 14)
+        self.assertEqual((min(ramp), max(ramp)), (145 + offset, 195 + offset))
+        self.assertEqual([ramp.get(i, 0) for i in guides], [0, 0, 0, .5, 1])
+        self.assertEqual([ramp.get(8 * i - 3, 0) for i in range(20, 28)],
+                         [0, .25, .5, .75, 1, 1, 1, 0])
+        self.assertFalse(fix._closeup_ramp(entries, offset, guides[:1], 32, 14))
+        for change in (dict(hard_cut=True), dict(box=None), dict(unconfirmed=True),
+                       dict(distance_strength=.4, strength=.4)):
+            with self.subTest(change=change):
+                interrupted = entries[:186] + [dict(entries[186], **change)] + entries[187:]
+                self.assertFalse(fix._closeup_ramp(interrupted, offset, guides, 32, 14))
+        entries[170]["hard_cut"] = True
+        self.assertEqual(min(fix._closeup_ramp(entries, offset, guides, 32, 14)), offset + 171)
+
+    def test_close_to_far_mirrors_guidance_and_opacity(self):
+        weights = [0.] * 27 + [.11, .2, .3, .34, .43, .46] + [.8] * 32
+        entries = [dict(box=[0, 0, 64, 64], verified=True, tracking_strength=1.,
+                        strength=s, distance_strength=s) for s in weights]
+        ramp = fix._closeup_ramp(entries, 8, [40, 56, 72], 32, 14)
+        self.assertEqual([ramp.get(i, 0.) for i in [20, 21, 40, 48, 56, 64, 72]],
+                         [0., 1., 1., .75, .5, .25, 0.])
+        outgoing = fix._closeup_ramp(entries[::-1], 8, [8, 24, 40], 32, 14)
+        self.assertEqual(ramp, {80 - k: v for k, v in outgoing.items()})
+        adjusted = fix._extend_distance_fades(entries, 14)
+        self.assertEqual(adjusted, fix._extend_distance_fades(entries[::-1], 14)[::-1])
+        self.assertEqual(adjusted[12]["strength"], 0.)
+        self.assertGreater(adjusted[13]["strength"], 0.)
+        self.assertEqual([e["strength"] for e in entries], weights)
+        for i, change in [(27, dict(hard_cut=True)), (24, dict(verified=False)),
+                          (21, dict(box=None)), (15, dict(unconfirmed=True))]:
+            with self.subTest(change=change):
+                broken = entries[:i] + [dict(entries[i], **change)] + entries[i+1:]
+                self.assertFalse(fix._closeup_ramp(broken, 8, [40, 56, 72], 32, 14))
+                self.assertEqual(broken, fix._extend_distance_fades(broken, 14))
+
+    def test_both_h3_workflows_enable_mirrored_guidance(self):
+        for version in ("Easy", "Long"):
+            name = "VRGDG_FaceFix_H3_" + version
+            ui = json.loads((FOLDER / (name + ".json")).read_text(encoding="utf8"))
+            api = json.loads((FOLDER / (name + "_API.json")).read_text(encoding="utf8"))
+            visible = {n["id"]: n for n in ui["nodes"]}
+            audio = api["5404"]["inputs"]
+            self.assertEqual(visible[5404]["widgets_values"], [fix.AUDIO_AUTO, 32, 14, .6, .15])
+            self.assertEqual([audio[k] for k in ("mode", "closeup_ramp_frames", "closeup_hold_frames",
+                             "closeup_source_strength", "closeup_guide_strength")], visible[5404]["widgets_values"])
+            self.assertEqual(visible[5330]["widgets_values"][-1], audio["closeup_hold_frames"])
+            self.assertEqual(api["5330"]["inputs"]["extra_fade_frames"], 14)
+
+    def test_source_ramp_preserves_video_overlap_and_invalid_tokens(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("Requires the ComfyUI runtime")
+        base = torch.tensor([1., 1., .5, .5, .7, .7, .7, .7]).view(1, 1, -1, 1, 1)
+        mask = base.repeat(1, 1, 1, 2, 1)
+        mask[0, 0, -1, 1, 0] = -1
+        latent = dict(noise_mask=mask, samples=object())
+        updated = fix._ramp_source_mask(latent, 20, [.3, .375, .45, .6], .3)
+        self.assertIs(updated["samples"], latent["samples"])
+        self.assertEqual(updated["noise_mask"][0, 0, -1, 1, 0], -1.)
+        torch.testing.assert_close(updated["noise_mask"][0, 0, :, 0, 0],
+                                   torch.tensor([1., 1., .5, .5, .7, .625, .55, .4]))
+        torch.testing.assert_close(mask[:, :, :, :1], base)
 
     def test_preview_skips_models_and_selects_one_anchor(self):
         tracker = {"anchor_indices": [0, 1], "entries": [{"strength": 1}, {"strength": 1}]}

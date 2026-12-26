@@ -25,7 +25,7 @@ Build face-repair workflows, process long videos, prepare music and speech, crea
 2. Install the pack and its dependencies.
 3. Restart ComfyUI and refresh the browser with **Ctrl+F5**.
 
-If the pack is not listed yet, use the manual installation below.
+**For Face Fix H3 Easy and Long**, Registry 1.0.0 lacks the H3 nodes, including `VRGDGFaceFixOptionalLora` (#5359). Use matching workflow and pack versions. If Manager only offers 1.0.0, follow the manual installation below and keep a single copy of the pack. See the [Face Fix setup check](optional_nodes/face_fix/workflows/AGENT_GUIDE.md#setup) to verify your running ComfyUI before rendering.
 
 ### Manual installation
 

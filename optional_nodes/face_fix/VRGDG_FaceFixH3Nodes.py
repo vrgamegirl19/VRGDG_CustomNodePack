@@ -491,9 +491,18 @@ class VRGDGFaceFixAudio:
             "ltx_models": ("VRGDG_FACE_LTX_MODELS",),
             "mode": ([AUDIO_AUTO, AUDIO_ON, AUDIO_OFF], {"tooltip":
                 "Auto uses the input soundtrack with LTX 2.5 when available. Use input audio requires a track. Video only keeps the original sampler."}),
-        }, "optional": {"audio": ("AUDIO",)}}
+        }, "optional": {
+            "audio": ("AUDIO",),
+            "closeup_ramp_frames": ("INT", {"default": 0, "min": 0, "max": 120,
+                "tooltip": "LTX 2.5 with input audio. Shift toward the source before a close-up and back toward image guides as the face moves away. Set 0 for constant guidance."}),
+            "closeup_hold_frames": ("INT", {"default": 14, "min": 0, "max": 120,
+                "tooltip": "Hold the close-up strengths on the close side of either distance crossing. Match extra_fade_frames on the compositor."}),
+            "closeup_source_strength": ("FLOAT", {"default": 0.60, "min": 0., "max": 1., "step": .05}),
+            "closeup_guide_strength": ("FLOAT", {"default": 0.15, "min": 0., "max": 1., "step": .05}),
+        }}
 
-    def prepare(self, face_fix_context, ltx_models, mode, audio=None):
+    def prepare(self, face_fix_context, ltx_models, mode, audio=None, closeup_ramp_frames=0,
+                closeup_hold_frames=14, closeup_source_strength=.60, closeup_guide_strength=.15):
         if mode == AUDIO_OFF:
             return ({},)
         if ltx_models[0] != "2.5":
@@ -526,8 +535,50 @@ class VRGDGFaceFixAudio:
         wave = F.pad(wave, (lead, size - lead - wave.shape[-1]))
         filename = _model_filename("vae", AUDIO_VAE, "LTX 2.5 input audio")
         print(f"[Face Fix] Conditioning on input audio at {rate} Hz, {lead} leading samples.")
-        return ({"audio": {"sample_rate": rate, "waveform": wave}, "fps": fps,
-                 "count": count, "audio_vae": filename},)
+        plan = {"audio": {"sample_rate": rate, "waveform": wave}, "fps": fps,
+                "count": count, "audio_vae": filename}
+        if closeup_ramp_frames:
+            plan["closeup"] = (face_fix_context["entries"], offset, closeup_ramp_frames,
+                               closeup_hold_frames, closeup_source_strength, closeup_guide_strength)
+        return (plan,)
+
+
+def _closeup_ramp(entries, offset, positions, duration, hold):
+    """Strength fraction at padded times. Never change guide indices or video order."""
+    anchors = {max(0, pos - offset) for pos in positions}
+    progress = {}
+    for cutoff, step, repair in _distance_crossings(entries, max(1, hold), 2 * duration):
+        # repair runs from the cutoff into the eligible part of the track.
+        guide = next((i for i in repair if i in anchors), None)
+        if guide is None or abs(cutoff - guide) > duration:
+            continue
+        span = min(duration, abs(repair[-1] - guide))
+        if not span:
+            continue
+        far = guide - step * span
+        for i in range(far + step, cutoff + step * hold, step):
+            # A short excursion can contain both transitions. Keep the
+            # stronger close-up bias rather than letting the later pass win.
+            fraction = min(1., abs(i - far) / span)
+            progress[i + offset] = max(progress.get(i + offset, 0.), fraction)
+        label = "Far to close" if step == 1 else "Close to far"
+        print(f"[Face Fix] {label}: source frames {min(guide, far)}..{max(guide, far)}, "
+              f"guide {guide}, cutoff {cutoff}, hold {hold}.")
+    return progress
+
+
+def _ramp_source_mask(latent, first, weights, base):
+    """Adjust only the newly appended source-guide tokens. LTX encodes strength as 1 - noise."""
+    mask = latent["noise_mask"]
+    if mask.shape[2] < len(weights):
+        raise ValueError("LTX returned fewer source guide masks than requested.")
+    tail = mask[:, :, -len(weights):]
+    delta = mask.new_tensor([w - base for w in weights]).view(1, 1, -1, 1, 1)
+    # Preserve masked-out spatial tokens and all temporal overlap conditioning.
+    import torch
+    adjusted = torch.where(tail < 0, tail, (tail - delta).clamp(0, 1))
+    print(f"[Face Fix] Source latent {first} strengths: {[round(w, 4) for w in weights]}")
+    return dict(latent, noise_mask=torch.cat((mask[:, :, :-len(weights)], adjusted), dim=2))
 
 
 def _audio_windows(count, tile_size, overlap, indices):
@@ -560,6 +611,12 @@ def _sample_audio(call, plan, *, model, vae, latents, source, images, positions,
     zero = call("SolidMask", value=0.0, width=1, height=1)[0]
     overlap = temporal_overlap // 8
     result = None
+    ramp = {}
+    if plan.get("closeup"):
+        entries, offset, duration, hold, source_target, guide_target = plan["closeup"]
+        ramp = _closeup_ramp(entries, offset, positions, duration, hold)
+        if ramp and not (0 < guiding_strength <= source_target and guide_target <= cond_image_strength):
+            raise ValueError("Close-up ramp requires positive source guidance, a higher source target and a lower image target.")
 
     def select(batch, start, end=-1):
         return call("LTXVSelectLatents", samples=batch, start_index=start, end_index=end)[0]
@@ -577,10 +634,20 @@ def _sample_audio(call, plan, *, model, vae, latents, source, images, positions,
             pos, neg, latent = call("LTXVAddLatentGuide", positive=pos, negative=neg, vae=vae,
                                     latent=latent, guiding_latent=select(source, start + skip, end - 1),
                                     latent_idx=skip, strength=guiding_strength)
+            if ramp:
+                # Frame zero stands alone. Subsequent latents span eight frames.
+                weights = [guiding_strength + (source_target - guiding_strength)
+                           * ramp.get(max(0, i * 8 - 3), 0.) for i in range(start + skip, end)]
+                if any(w != guiding_strength for w in weights):
+                    latent = _ramp_source_mask(latent, start + skip, weights, guiding_strength)
         for index, local in guides:
             image = call("ImageFromBatch", image=images, batch_index=index, length=1)[0]
+            strength = cond_image_strength
+            if ramp:
+                strength += (guide_target - strength) * ramp.get(positions[index], 0.)
+                print(f"[Face Fix] Image guide frame {positions[index] - offset} strength {strength:.4f}")
             pos, neg, latent = call("LTXVAddGuide", positive=pos, negative=neg, vae=vae,
-                                    latent=latent, image=image, frame_idx=local, strength=cond_image_strength)
+                                    latent=latent, image=image, frame_idx=local, strength=strength)
 
         # Count actual video time only. Appended guide tokens have no duration.
         audio = call("TrimAudioDuration", audio=plan["audio"], start_index=start * 8 / fps,
@@ -796,7 +863,62 @@ def _smooth_face_geometry(entries, geometry, index):
     return delta, face_shape + center, jaw_shape + center, protect
 
 
-def _face_composite(frames, context, fade_percent, *, wide=False, smooth=False):
+def _connected_track(entries, i):
+    def tracked(e):
+        return (e.get("verified") and e.get("box") and not e.get("unconfirmed")
+                and e.get("tracking_strength", 0) > 0 and "distance_strength" in e)
+
+    a, b = entries[i - 1], entries[i]
+    return (not b.get("hard_cut") and a.get("shot_id") == b.get("shot_id")
+            and tracked(a) and tracked(b))
+
+
+def _distance_crossings(entries, hold, lookback):
+    """Walk from repair toward close-up in either direction, without crossing cuts."""
+    count = len(entries)
+    for step in (1, -1):
+        for cutoff in range(count):
+            near = cutoff - step
+            if (not 0 <= near < count or entries[cutoff].get("distance_strength") != 0
+                    or entries[near]["strength"] <= 0):
+                continue
+            # hard_cut belongs to the later frame even when walking backwards.
+            end = cutoff + step * hold
+            if not 0 <= end - step < count:
+                continue
+            if not all(entries[i].get("distance_strength") == 0
+                       and _connected_track(entries, max(i, i - step))
+                       for i in range(cutoff, end, step)):
+                continue
+            repair = [near]
+            while len(repair) < lookback:
+                i = repair[-1] - step
+                if (not 0 <= i < count or entries[i]["strength"] <= 0
+                        or not _connected_track(entries, max(i, repair[-1]))):
+                    break
+                repair.append(i)
+            yield cutoff, step, repair
+
+
+def _extend_distance_fades(entries, extra_frames):
+    """Stretch both distance transitions using each frame's own LTX crop."""
+    if extra_frames <= 0:
+        return entries
+    adjusted = list(entries)
+    for cutoff, step, repair in _distance_crossings(entries, extra_frames, extra_frames):
+        end = cutoff + step * extra_frames
+        start = max(repair, key=lambda i: entries[i]["distance_strength"])
+        peak = entries[start]["distance_strength"]
+        for i in range(start + step, end, step):
+            entry = entries[i]
+            weight = peak * (end - i) / (end - start)
+            strength = weight * entry["tracking_strength"]
+            if strength > adjusted[i]["strength"]:
+                adjusted[i] = dict(entry, strength=strength)
+    return adjusted
+
+
+def _face_composite(frames, context, fade_percent, *, wide=False, smooth=False, extra_fade_frames=0):
     import torch
     import torch.nn.functional as F
 
@@ -805,7 +927,7 @@ def _face_composite(frames, context, fade_percent, *, wide=False, smooth=False):
     masks = source.new_zeros(source.shape[:3])
     offset = int(context.get("ltx_frame_offset") or 0)
     repaired = 0
-    entries = context["entries"]
+    entries = _extend_distance_fades(context["entries"], extra_fade_frames)
     geometry = [None] * len(entries)
     for index, entry in enumerate(entries):
         if not entry.get("box") or entry["strength"] <= 0:
@@ -873,16 +995,20 @@ class VRGDGFaceFixCompositeMode:
         }, "optional": {
             "face_fade_percent": ("INT", {"default": 18, "min": 0, "max": 50,
                 "tooltip": "Outward fade as a percentage of face size for Face only and both Wide face modes. Opaque and Feathered use feather_pixels."}),
+            "extra_fade_frames": ("INT", {"default": 0, "min": 0, "max": 120,
+                "tooltip": "Face only and Wide face modes. Extend fade-in and fade-out on the close-up side of the cutoff. 0 keeps the original timing. Stops at cuts or lost tracking. Does not add guides."}),
         }}
 
-    def composite(self, ltx_face_frames, face_fix_context, blend, feather_pixels, color_match, face_fade_percent=18):
+    def composite(self, ltx_face_frames, face_fix_context, blend, feather_pixels, color_match,
+                  face_fade_percent=18, extra_fade_frames=0):
         offset = face_fix_context.get("ltx_frame_offset", 0)
         entries = face_fix_context["entries"]
         if len(ltx_face_frames) < len(entries) + offset:
             raise ValueError("LTX did not return enough frames for this video.")
         if blend in ("Face only", "Wide face", "Wide face + smoothing"):
             result = _face_composite(ltx_face_frames, face_fix_context, face_fade_percent,
-                                     wide=blend != "Face only", smooth=blend == "Wide face + smoothing")
+                                     wide=blend != "Face only", smooth=blend == "Wide face + smoothing",
+                                     extra_fade_frames=extra_fade_frames)
             return (*result, ltx_face_frames[offset:offset + len(entries)])
         from nodes import NODE_CLASS_MAPPINGS
         if blend == "Opaque":
