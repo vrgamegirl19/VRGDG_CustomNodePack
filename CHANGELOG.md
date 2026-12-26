@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add two-way close-up guidance and distance fades to Face Fix H3 Easy and Long. Preserve the original timings when the new controls are disabled.
+- Add a [setup check](optional_nodes/face_fix/workflows/AGENT_GUIDE.md#setup) for missing nodes and outdated Face Fix inputs. Registry 1.0.0 lacks the H3 workflow nodes.
+
 - Add Face Fix H3 Long with overlapping VHS batches, per-batch audio for LTX and one final video. Include Easy and Long API graphs and a [usage guide](optional_nodes/face_fix/workflows/AGENT_GUIDE.md).
 
 - Add the Face Fix H3 Easy workflow and its nodes (`face_fix/VRGDG_FaceFixH3Nodes.py`): H3 Image portrait guides, LTX lead-in, input audio, sampler, optional LoRA, face composite and crop comparisons. It runs without the Video Builder.

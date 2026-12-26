@@ -6,13 +6,42 @@ Use **Easy** for short clips and guide review. Use **Long** for automatic batchi
 
 Install VRGDG CustomNodePack with its requirements, ComfyUI-LTXVideo, ComfyUI-KJNodes and ComfyUI-VideoHelperSuite. Use ComfyUI with built-in MiniMax H3 Image and Load Video support. Check the **START HERE** note in either canvas for the model filenames, download links and face landmark model path. Restart ComfyUI after installation. Both graphs work independently of the Video Builder.
 
+**Missing node #5359** (`VRGDGFaceFixOptionalLora`) means the running ComfyUI has not registered the standalone LoRA node. The workflow needs that node even when LoRA is off. Registry 1.0.0 predates H3. Use the workflows and node code from the same revision. If Manager only offers 1.0.0, use the [manual installation instructions](../../../README.md#manual-installation). Keep one installation of the pack. Restart ComfyUI and refresh the browser after updating. If the node is still missing, look for import errors for `optional_nodes/face_fix` in the startup log.
+
+To check both workflows with ComfyUI running, run the following from this repository's root. The script uses standard Python modules and checks registration and Face Fix input names. It reads no video or portrait and queues no render. Use `--port 8190` if your local server uses port 8190.
+
+```sh
+python optional_nodes/face_fix/check_setup.py
+```
+
 For the UI, open the JSON without the `_API` suffix. For automation, load the matching `_API.json` as the prompt object. Replace the empty video and image fields as described below. Submit it to ComfyUI with `POST /prompt` and a body containing the `prompt` object. Keep the same client ID to follow requeues. Check execution errors as well as completed outputs. The API files use different video inputs because Easy accepts a VHS file path and Long uses the core Load Video node.
 
 H3 Image generates guides at **2048 × 2048** by default. Set **size** on the H3 settings node (API field `5403.inputs.size`) to `4096` to use the previous resolution. Easy and Long keep their **512 × 512** LTX face crops.
 
 ## Which faces get repaired
 
-With **Far faces** and a reliable track, the face receives the full repair up to 7% of the frame width. The repair fades linearly to zero at 9%. At 8%, the repair and the original contribute equally in the face center. Larger faces keep their original pixels. This applies to Face only, Wide face and Wide face + smoothing. The feather setting separately softens the outer edge of the mask. The distance setting follows face size, so a blurry close-up may still be skipped.
+With **Far faces** and a reliable track, the base repair strength is full up to 7% of frame width and decreases linearly to zero at 9%. The feather setting softens the outer edge independently. A blurry close-up may still be skipped.
+
+### Distance fades in both directions
+
+Easy and Long set `5330.inputs.extra_fade_frames` to 14. At 24 fps, this extends the transition by about 0.58 seconds on the close-up side of the cutoff. As the face approaches, the repair fades out later. As it moves away, the repair starts fading in earlier. Only the current LTX frame is blended into the source. This applies to Face only and both Wide face modes.
+
+The extension requires a continuous verified track and enough consecutive close-up frames within the current batch. A cut, skipped frame, tracking gap or brief crossing can prevent the extension. Blending different face shapes for longer can make a double edge more visible.
+
+### LTX guidance in both directions
+
+With LTX 2.5 and input audio, Easy and Long use the following settings on node `5404`. The source strength changes in eight-frame LTX blocks after the initial frame. H3 strength changes only at existing guide positions. Video-only mode and clips without input audio use the original sampler.
+
+| Setting | Easy and Long | Effect |
+| --- | --- | --- |
+| `closeup_ramp_frames` | 32 | Maximum transition length on the far side of the nearest guide. |
+| `closeup_hold_frames` | 14 | Hold the targets on the close-up side. Match `extra_fade_frames`. |
+| `closeup_source_strength` | 0.60 | Raise source guidance from 0.30 to 0.60 as the face approaches. |
+| `closeup_guide_strength` | 0.15 | Lower image guidance from 0.50 to 0.15 as the face approaches. |
+
+When the face moves away, the first eligible guide starts at 0.15. Image guidance returns toward 0.50 as source guidance falls toward 0.30. Short tracks can shorten the ramp. For a rapid turnaround, the stronger close-up bias wins wherever the two ramps overlap.
+
+For opacity only, set `closeup_ramp_frames` to 0. For the original distance timing too, set `extra_fade_frames` to 0. The standalone node defaults remain 0 for both settings.
 
 ## Keeping facial jewelry
 

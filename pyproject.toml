@@ -1,7 +1,7 @@
 [project]
 name = "vrgdg-customnodepack"
 description = "VRGDG ComfyUI nodes for face repair, image and video utilities, local LLMs, long video, LoRA training, LTX and MiniMax tools, music, audio, and workflow UIs."
-version = "1.0.0"
+version = "1.1.0"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 # Flattened from requirements.txt and its eight included pack requirements.

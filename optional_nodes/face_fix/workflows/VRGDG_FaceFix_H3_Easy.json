@@ -877,7 +877,7 @@
       ],
       "size": [
         400,
-        260
+        270
       ],
       "flags": {},
       "order": 13,
@@ -928,11 +928,12 @@
         "Wide face + smoothing",
         6,
         0.65,
-        36
+        36,
+        14
       ],
       "color": "#3c304c",
       "bgcolor": "#493e5a",
-      "title": "Face blend   •   Smoothing on or off"
+      "title": "Face blend and distance fades"
     },
     {
       "id": 5336,
@@ -1052,11 +1053,11 @@
       "type": "6ccfbe76-dd93-551f-8da8-1a223a12d97a",
       "pos": [
         1890,
-        1305
+        1390
       ],
       "size": [
         415,
-        610
+        560
       ],
       "flags": {},
       "order": 16,
@@ -1691,14 +1692,14 @@
     {
       "id": 5404,
       "type": "VRGDGFaceFixAudio",
-      "title": "Condition on source audio when available",
+      "title": "Audio and close-up guidance",
       "pos": [
         1890,
         1080
       ],
       "size": [
         415,
-        150
+        250
       ],
       "flags": {},
       "order": 26,
@@ -1734,7 +1735,11 @@
         "Node name for S&R": "VRGDGFaceFixAudio"
       },
       "widgets_values": [
-        "Auto (LTX 2.5)"
+        "Auto (LTX 2.5)",
+        32,
+        14,
+        0.6,
+        0.15
       ],
       "color": "#3c304c",
       "bgcolor": "#493e5a"
@@ -1946,7 +1951,7 @@
       "title": "Your 512 preset",
       "properties": {},
       "widgets_values": [
-        "**Wide face + smoothing** steadies the placement and outline. Select **Wide face** to switch smoothing off. Leave **face_fade_percent** at 36 for both.\n\nH3 guides 0.50 · Source 0.30 · Overlap 0.50\n\nOnly LTX frames enter the repair. The 512 × 512 crop is placed back in the full video. The guides never replace individual frames."
+        "**Wide face + smoothing** steadies the outline. Only LTX frames enter the repair.\n\nWith audio, source guidance rises from 0.30 to 0.60 and H3 drops from 0.50 to 0.15 near a close-up. They reverse as the face moves away.\n\nKeep hold and extra fade at 14. Set ramp and extra fade to 0 for the original timing."
       ],
       "color": "#273449",
       "bgcolor": "#26384b"
@@ -1994,7 +1999,7 @@
       "title": "START HERE",
       "properties": {},
       "widgets_values": [
-        "## START HERE: what to install\n**Custom nodes**\n- [VRGDG_CustomNodePack](https://github.com/vrgamegirl19/VRGDG_CustomNodePack) with its requirements\n- [ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo). Manager will not flag this one, because Face Fix calls it internally\n- [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes)\n- [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite)\n\nUse an up-to-date ComfyUI with built-in MiniMax H3 Image support.\n\n**H3 Image models** (keep the exact filenames)\n- **diffusion_models**: [minimax_h3_image_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors)\n- **text_encoders**: [qwen3vl_32b_minimax_h3_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors)\n- **vae**: [minimax_h3_image_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors)\n- **loras**: [minimaxh3_image_Enhancer_20.safetensors](https://huggingface.co/vrgamedevgirl84/minimaxh3_image_Enhancer/resolve/main/minimaxh3_image_Enhancer_20.safetensors)\n\n**LTX 2.5 models** (log in to Hugging Face and accept the license first)\n- **diffusion_models**: [ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors)\n- **text_encoders**: [gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors)\n- **vae**: [ltx-2.5-video-vae-conv-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors)\n- **vae**: [ltx-2.5-audio-vae-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors)\n\n**Face landmarks**\n- Extract [buffalo_l.zip](https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip) so this file exists: **models/insightface/models/buffalo_l/2d106det.onnx**\n\n**Optional:** `nvidia-vfx` (NVIDIA RTX only) resizes the H3 guides with RTX VSR. Without it, Lanczos is used.\n\nH3 generates guides at **2048 × 2048** by default. Set **size** to 4096 to try higher resolution. The LTX face crop stays at 512 × 512."
+        "## START HERE: what to install\n**Custom nodes**\n- [VRGDG_CustomNodePack](https://github.com/vrgamegirl19/VRGDG_CustomNodePack) from the same revision as this workflow. Registry 1.0.0 lacks the H3 nodes. Install the pack requirements.\n- [ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo). Manager will not flag this one, because Face Fix calls it internally\n- [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes)\n- [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite)\n\nUse an up-to-date ComfyUI with built-in MiniMax H3 Image support.\n\n**H3 Image models** (keep the exact filenames)\n- **diffusion_models**: [minimax_h3_image_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors)\n- **text_encoders**: [qwen3vl_32b_minimax_h3_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors)\n- **vae**: [minimax_h3_image_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors)\n- **loras**: [minimaxh3_image_Enhancer_20.safetensors](https://huggingface.co/vrgamedevgirl84/minimaxh3_image_Enhancer/resolve/main/minimaxh3_image_Enhancer_20.safetensors)\n\n**LTX 2.5 models** (log in to Hugging Face and accept the license first)\n- **diffusion_models**: [ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors)\n- **text_encoders**: [gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors)\n- **vae**: [ltx-2.5-video-vae-conv-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors)\n- **vae**: [ltx-2.5-audio-vae-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors)\n\n**Face landmarks**\n- Extract [buffalo_l.zip](https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip) so this file exists: **models/insightface/models/buffalo_l/2d106det.onnx**\n\n**Optional:** `nvidia-vfx` (NVIDIA RTX only) resizes the H3 guides with RTX VSR. Without it, Lanczos is used.\n\nH3 generates guides at **2048 × 2048** by default. Set **size** to 4096 to try higher resolution. The LTX face crop stays at 512 × 512."
       ],
       "color": "#432",
       "bgcolor": "#653"

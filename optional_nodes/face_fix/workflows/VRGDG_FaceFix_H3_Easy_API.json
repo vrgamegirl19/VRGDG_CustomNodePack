@@ -260,7 +260,8 @@
       "ltx_face_frames": [
         "5289",
         0
-      ]
+      ],
+      "extra_fade_frames": 14
     },
     "_meta": {
       "title": "Face blend   •   Smoothing on or off"
@@ -659,7 +660,11 @@
         "5309",
         2
       ],
-      "mode": "Auto (LTX 2.5)"
+      "mode": "Auto (LTX 2.5)",
+      "closeup_ramp_frames": 32,
+      "closeup_hold_frames": 14,
+      "closeup_source_strength": 0.6,
+      "closeup_guide_strength": 0.15
     },
     "_meta": {
       "title": "Condition on source audio when available"
