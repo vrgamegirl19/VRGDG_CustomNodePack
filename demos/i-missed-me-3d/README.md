@@ -4,7 +4,7 @@
 
 **The full 3D version, and the whole process from the song to the finished video.**
 
-[3D video](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4) · [3D to finished video](#from-3d-to-the-finished-video) · [Reference pictures](#2-reference-pictures) · [Full process](#the-full-process) · [Tips](#if-you-try-the-3d-thing) · [Make your own](#make-your-own)
+[3D video](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4) · [3D to finished video](#from-3d-to-the-finished-video) · [Reference pictures](#2-reference-pictures) · [3D walkthrough](#3-the-3d-world) · [Full process](#the-full-process) · [Tips](#if-you-try-the-3d-thing) · [Make your own](#make-your-own)
 
 <a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4"><img src="i_missed_me_3d.webp" width="100%" alt="The 3D version of the music video: a singer in a textured 3D roller rink"></a>
 
@@ -66,6 +66,12 @@ These are the pictures I used. Click a grid to see it bigger.
 I had Astra build the rink and arcade as a web page (Three.js) that opens in a browser. It has the walls, counter, DJ booth, arcade machines, a virtual camera and a stand-in figure for the singer. It loads a shot list from a JSON file, places the cameras by itself, and saves stills or records the moves.
 
 I asked for a guide file next to it that explains the JSON format, the coordinates and the landmarks. That guide is what let the agent write shots for it.
+
+Here I am moving through it with the free camera, from the arcade out to the rink:
+
+<a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@b365e0e/demos/i-missed-me-3d/walkthrough.mp4"><img src="walkthrough.webp" width="100%" alt="Moving through the 3D arcade and roller rink with the free camera"></a>
+
+**[▶ Watch the walkthrough (0:40, no sound)](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@b365e0e/demos/i-missed-me-3d/walkthrough.mp4)**. The preview above is sped up.
 
 ### 4. Telling the agent what I wanted
 
