@@ -163,12 +163,12 @@ class VRGDGFaceFixH3Settings:
         return {"required": {
             "prompt": ("STRING", {"default": H3_PROMPT, "multiline": True}),
             "seed": ("INT", {"default": 1218904, "min": 0, "max": 0xffffffffffffffff}),
-            "size": ("INT", {"default": 4096, "min": 1024, "max": 4096, "step": 32}),
+            "size": ("INT", {"default": 2048, "min": 1024, "max": 4096, "step": 32}),
             "frame_prompts": ("STRING", {"default": "{}", "multiline": True,
                 "tooltip": "Optional JSON mapping source frame numbers to complete replacement prompts. Frame numbers start at 0 in the loaded clip."}),
         }}
 
-    def settings(self, prompt=H3_PROMPT, seed=1218904, size=4096, frame_prompts="{}"):
+    def settings(self, prompt=H3_PROMPT, seed=1218904, size=2048, frame_prompts="{}"):
         overrides = json.loads(frame_prompts.strip() or "{}")
         if not isinstance(overrides, dict) or any(
             not k.isdecimal() or not isinstance(v, str) or not v.strip() for k, v in overrides.items()

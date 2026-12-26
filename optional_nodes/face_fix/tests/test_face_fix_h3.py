@@ -16,6 +16,22 @@ SPEC.loader.exec_module(fix)
 
 
 class FaceFixH3Tests(unittest.TestCase):
+    def test_h3_default_size(self):
+        node = fix.VRGDGFaceFixH3Settings()
+        size = node.INPUT_TYPES()["required"]["size"][1]
+        self.assertEqual(size["default"], 2048)
+        self.assertEqual(size["max"], 4096)
+        self.assertEqual(node.settings()[0]["size"], 2048)
+        self.assertEqual(node.settings(size=4096)[0]["size"], 4096)
+        for variant in ("H3_Easy", "H3_Long"):
+            with self.subTest(variant=variant):
+                name = "VRGDG_FaceFix_" + variant
+                canvas = json.loads((FOLDER / (name + ".json")).read_text(encoding="utf8"))
+                api = json.loads((FOLDER / (name + "_API.json")).read_text(encoding="utf8"))
+                settings, = [n for n in canvas["nodes"] if n["type"] == "VRGDGFaceFixH3Settings"]
+                self.assertEqual(settings["widgets_values"][2], 2048)
+                self.assertEqual(api[str(settings["id"])]["inputs"]["size"], 2048)
+
     def test_workflow_links_and_nodes(self):
         ui = json.loads((FOLDER / "VRGDG_FaceFix_H3_Easy.json").read_text(encoding="utf8"))
         sub, = ui["definitions"]["subgraphs"]
@@ -270,7 +286,7 @@ class FaceFixH3Tests(unittest.TestCase):
         nodes.UNETLoader.return_value.load_unet.assert_called_once()
         lora.assert_called_once_with("base", "minimaxh3_image_Enhancer_20.safetensors", 1.0)
         conditioning.execute.assert_called_with(
-            clip="clip", vae="vae", width=4096, height=4096, prompt="sing",
+            clip="clip", vae="vae", width=2048, height=2048, prompt="sing",
             images={"image_1": "crop", "image_2": "portrait"})
         nodes.KSampler.return_value.sample.assert_called_with(
             model="model", seed=1218904, steps=8, cfg=1.0, sampler_name="euler",

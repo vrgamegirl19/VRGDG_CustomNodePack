@@ -8,6 +8,8 @@ Install VRGDG CustomNodePack with its requirements, ComfyUI-LTXVideo, ComfyUI-KJ
 
 For the UI, open the JSON without the `_API` suffix. For automation, load the matching `_API.json` as the prompt object. Replace the empty video and image fields as described below. Submit it to ComfyUI with `POST /prompt` and a body containing the `prompt` object. Keep the same client ID to follow requeues. Check execution errors as well as completed outputs. The API files use different video inputs because Easy accepts a VHS file path and Long uses the core Load Video node.
 
+H3 Image generates guides at **2048 × 2048** by default. Set **size** on the H3 settings node (API field `5403.inputs.size`) to `4096` to use the previous resolution. Easy and Long keep their **512 × 512** LTX face crops.
+
 ## H3 Long
 
 For a long edit with one main performer, open [H3 Long](VRGDG_FaceFix_H3_Long.json) after restarting ComfyUI. Upload the video and portrait in group 01. Leave the cap at **0** for the entire video. Press **Queue once** and keep ComfyUI running. The VHS batch manager queues the next pass automatically. Group 03 shows the finished MP4 under `output/FaceFix/Long/`. Use Easy on a short clip for guide previews and comparisons.
