@@ -12,6 +12,8 @@ Faces in wide shots stay sharp and natural. Two ready-to-run workflows make a sc
 
 **[See all demos and get the workflows →](optional_nodes/face_fix/README.md)**
 
+**[See how a full music video was made with it, from 3D to the final cut →](demos/i-missed-me-3d/README.md)**
+
 ## What's included
 
 | Node group | Nodes | Features |
