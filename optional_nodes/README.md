@@ -1,10 +1,10 @@
 # Optional node packs
 
-These nodes are not used by the Music Video Builder and are not loaded by the main pack. Each folder is a standalone ComfyUI node pack with its own `__init__.py`, `requirements.txt`, `web/` and workflows. Node names are unchanged, so existing workflows keep working once the pack is installed.
+The main pack loads these groups automatically. Each folder can also run as a standalone ComfyUI node pack.
 
 ## Install
 
-Copy (or symlink) the pack folder into `ComfyUI/custom_nodes/`, install its requirements, and restart ComfyUI:
+If you only need one group, copy or symlink its folder into `ComfyUI/custom_nodes/`, install its requirements and restart ComfyUI. Skip this step if the full pack is already installed.
 
 ```
 cp -r optional_nodes/face_fix ComfyUI/custom_nodes/vrgdg_face_fix
@@ -15,7 +15,7 @@ Packs can be installed alongside the main pack and each other.
 
 | Pack | Nodes | Contents |
 | --- | --- | --- |
-| `face_fix` | 31 | Face repair, H3 portrait guides, LTX face-crop round trips, video enhancement, image paste-back |
+| [`face_fix`](face_fix/workflows/AGENT_GUIDE.md) | 34 | Face repair, H3 portrait guides, automatic long-video batching, LTX face-crop round trips, video enhancement, image paste-back |
 | `general_utilities` | 70 | Text/JSON/prompt tools, switches, group/mute toggles, grain, sharpening, color match, LUTs, image/video compare, audio split loaders |
 | `llm_nodes` | 6 | Qwen 3.5/2.5, General VLM, General GGUF, Local LLM, llama.cpp doctor |
 | `long_video` | 12 | Overlap meta-batch, long-video meta-batch loader, LongShot nodes (needs VideoHelperSuite) |

@@ -1,0 +1,418 @@
+{
+  "5330": {
+    "class_type": "VRGDGFaceFixCompositeMode",
+    "inputs": {
+      "blend": "Wide face + smoothing",
+      "face_fade_percent": 36,
+      "feather_pixels": 6,
+      "color_match": 0.65,
+      "face_fix_context": [
+        "5405",
+        2
+      ],
+      "ltx_face_frames": [
+        "5289",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Face blend   •   Smoothing on or off"
+    }
+  },
+  "5309": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": ""
+    },
+    "_meta": {
+      "title": "1   •   Upload a video"
+    }
+  },
+  "5331": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "5412",
+        6
+      ],
+      "loop_count": 0,
+      "filename_prefix": "FaceFix/Long/Repaired",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 17,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "5413",
+        0
+      ],
+      "audio": [
+        "5412",
+        7
+      ],
+      "meta_batch": [
+        "5312",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Repaired MP4   •   Original soundtrack"
+    }
+  },
+  "5401": {
+    "class_type": "VRGDGFaceFixLongGuides",
+    "inputs": {
+      "anchors": [
+        "5412",
+        2
+      ],
+      "face_fix_context": [
+        "5412",
+        3
+      ],
+      "portrait": [
+        "5408",
+        0
+      ],
+      "h3_settings": [
+        "5403",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "H3   •   Reference guides only"
+    }
+  },
+  "5402": {
+    "class_type": "VRGDGFaceFixLoadModels",
+    "inputs": {
+      "ltx_models": [
+        "5401",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Load LTX 2.5"
+    }
+  },
+  "4637": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler_ancestral"
+    },
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "4896": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "0.909375, 0.725, 0.421875, 0.0"
+    },
+    "_meta": {
+      "title": "ManualSigmas"
+    }
+  },
+  "4878": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 1,
+      "positive": [
+        "1241",
+        0
+      ],
+      "negative": [
+        "1241",
+        1
+      ],
+      "model": [
+        "5402",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "CFGGuider"
+    }
+  },
+  "1241": {
+    "class_type": "LTXVConditioning",
+    "inputs": {
+      "frame_rate": [
+        "5412",
+        6
+      ],
+      "positive": [
+        "2483",
+        0
+      ],
+      "negative": [
+        "5406",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTXVConditioning"
+    }
+  },
+  "5290": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "vae": [
+        "5402",
+        1
+      ],
+      "pixels": [
+        "5405",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEEncode"
+    }
+  },
+  "5289": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "4880",
+        0
+      ],
+      "vae": [
+        "5402",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "4638": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    },
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "5359": {
+    "class_type": "VRGDGFaceFixOptionalLora",
+    "inputs": {
+      "model": [
+        "5402",
+        0
+      ],
+      "use_custom_loras": false,
+      "lora_1": "[none]",
+      "first_pass_strength_1": 1
+    },
+    "_meta": {
+      "title": "Optional LTX LoRA"
+    }
+  },
+  "2483": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "The camera follows the performer in the source footage. Their gaze, head turns, expression and facial movements follow the original performance in the same light. During visible singing, the lips and jaw articulate each syllable in time with the audible lead vocal, opening naturally on sustained notes. Between vocal phrases and through instrumental passages, the mouth rests naturally in its original position. When the performer is listening or silent, the lips stay relaxed and follow the source expression.",
+      "clip": [
+        "5402",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "LTX performance prompt"
+    }
+  },
+  "4880": {
+    "class_type": "VRGDGFaceFixSampler",
+    "inputs": {
+      "temporal_tile_size": 56,
+      "temporal_overlap": 24,
+      "guiding_strength": 0.3,
+      "temporal_overlap_cond_strength": 0.5,
+      "cond_image_strength": 0.5,
+      "horizontal_tiles": 1,
+      "vertical_tiles": 1,
+      "spatial_overlap": 1,
+      "adain_factor": 0,
+      "guiding_start_step": 0,
+      "guiding_end_step": 1000,
+      "optional_cond_image_indices": [
+        "5405",
+        1
+      ],
+      "noise": [
+        "4638",
+        0
+      ],
+      "sampler": [
+        "4637",
+        0
+      ],
+      "sigmas": [
+        "4896",
+        0
+      ],
+      "guider": [
+        "4878",
+        0
+      ],
+      "latents": [
+        "5290",
+        0
+      ],
+      "optional_guiding_latents": [
+        "5290",
+        0
+      ],
+      "vae": [
+        "5402",
+        1
+      ],
+      "optional_cond_images": [
+        "5401",
+        0
+      ],
+      "model": [
+        "5359",
+        0
+      ],
+      "audio_plan": [
+        "5404",
+        0
+      ],
+      "positive": [
+        "1241",
+        0
+      ],
+      "negative": [
+        "1241",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Face Fix LTX audio / video sampler"
+    }
+  },
+  "5403": {
+    "class_type": "VRGDGFaceFixH3Settings",
+    "inputs": {
+      "prompt": "subject_definitions:\n<Subject 1> is the person in <Picture 1>. <Picture 2> is the definitive identity reference for that same person. Multiple views show one identity.\n\nsummary:\nRestore the blurry face in <Picture 1> into one sharp, photorealistic square film still using the closest matching angle of <Picture 2>.\n\nretention_analysis:\nUse <Picture 1> for composition, head position and scale, tilt, gaze, expression, performance, hair silhouette, occlusions, background and lighting. Rebuild facial detail from <Picture 2>, including the shape of the lips, eyelids, nose, eyebrows, cheekbones and jawline. Reconstruct damaged features anatomically.\n\ndetailed_description:\nPreserve the exact camera angle, face placement and apparent motion of <Subject 1> in <Picture 1>. Match the eyelid position, jaw opening and lip shape at this instant, including a resting mouth during pauses. Resolve the lips and any visible teeth naturally using the reference facial proportions. Keep closed lips closed and covered features covered. Crisp eyes and natural skin texture in the original light. One uninterrupted square photograph.",
+      "seed": 1218904,
+      "size": 4096,
+      "frame_prompts": "{}"
+    },
+    "_meta": {
+      "title": "H3   •   Reusable restoration prompt"
+    }
+  },
+  "5404": {
+    "class_type": "VRGDGFaceFixAudio",
+    "inputs": {
+      "face_fix_context": [
+        "5405",
+        2
+      ],
+      "ltx_models": [
+        "5401",
+        1
+      ],
+      "audio": [
+        "5412",
+        5
+      ],
+      "mode": "Auto (LTX 2.5)"
+    },
+    "_meta": {
+      "title": "Condition on source audio when available"
+    }
+  },
+  "5405": {
+    "class_type": "VRGDGFaceFixLeadIn",
+    "inputs": {
+      "lead_in_frames": 8,
+      "crops": [
+        "5412",
+        1
+      ],
+      "anchor_indices": [
+        "5412",
+        4
+      ],
+      "face_fix_context": [
+        "5412",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "Add lead-in   •   Trim on output"
+    }
+  },
+  "5406": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "5402",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "LTX negative prompt"
+    }
+  },
+  "5408": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    },
+    "_meta": {
+      "title": "2   •   Upload a face reference"
+    }
+  },
+  "5412": {
+    "class_type": "VRGDGFaceFixLongWindow",
+    "inputs": {
+      "frame_load_cap": 0,
+      "repair_distance": "Far faces (recommended)",
+      "meta_batch": [
+        "5312",
+        0
+      ],
+      "video": [
+        "5309",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Track faces and sync each batch"
+    }
+  },
+  "5413": {
+    "class_type": "VRGDGFaceFixLongEmit",
+    "inputs": {
+      "window": [
+        "5412",
+        0
+      ],
+      "repaired": [
+        "5330",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Trim overlap or pass through"
+    }
+  },
+  "5312": {
+    "class_type": "VHS_BatchManager",
+    "inputs": {
+      "frames_per_batch": 128
+    },
+    "_meta": {
+      "title": "3   •   Frames per batch"
+    }
+  }
+}
