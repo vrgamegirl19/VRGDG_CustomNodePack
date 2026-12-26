@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I Missed Me: look around in 360</title>
+<meta name="description" content="Look around the roller rink and the arcade from the I Missed Me music video.">
+<meta property="og:title" content="I Missed Me: look around in 360">
+<meta property="og:image" content="https://vrgamegirl19.github.io/VRGDG_CustomNodePack/demos/i-missed-me-3d/360/rink.jpg">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:#f0f6fc;font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+canvas.drag{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;padding:16px 20px 40px;display:flex;justify-content:space-between;gap:16px;pointer-events:none;background:linear-gradient(#0d1117cc,#0d111700)}
+h1{margin:0;font-size:18px}
+header a{pointer-events:auto;color:#7ee7c7;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;padding:40px 12px max(18px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;background:linear-gradient(#0d111700,#0d1117cc)}
+nav div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{pointer-events:auto;min-height:44px;padding:0 16px;font:inherit;color:inherit;background:#161b22e6;border:1px solid #30363d;border-radius:10px;cursor:pointer}
+button:hover{border-color:#7ee7c7}
+button[aria-pressed=true]{background:#7ee7c7;border-color:#7ee7c7;color:#0d1117;font-weight:600}
+p{margin:10px 0 0;font-size:14px;color:#c9d1d9}
+#msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" role="img" aria-label="360 view. Drag or use the arrow keys to look around."></canvas>
+<header><h1>I Missed Me in 360</h1><a href="https://github.com/vrgamegirl19/VRGDG_CustomNodePack/tree/main/demos/i-missed-me-3d">How it was made</a></header>
+<div id="msg" role="status">Loading...</div>
+<nav aria-label="Places"><div id="places"></div><p>Drag to look around. Scroll or pinch to zoom.</p></nav>
+<script>
+const PLACES = {
+  rink: ["Rink", "rink.jpg"],
+  doorway: ["Rink, arcade side", "doorway.jpg"],
+  arcade: ["Arcade", "arcade.jpg"],
+};
+const canvas = document.getElementById("view"), msg = document.getElementById("msg");
+const gl = canvas.getContext("webgl2");
+let yaw = 0, pitch = 0, fov = 85, spin = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ready = false, current = "", dirty = true;
+const textures = {};
+
+if (!gl) {
+  msg.textContent = "Your browser can't show the 360 view. Try a newer browser.";
+} else {
+  const shader = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
+    out vec2 p;
+    void main(){ p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(p, 0, 1); }`));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float;
+    in vec2 p; out vec4 color;
+    uniform sampler2D img; uniform vec2 size; uniform float yaw, pitch;
+    const float PI = 3.14159265359;
+    void main(){
+      vec3 v = normalize(vec3(p * size, 1.));
+      float c = cos(pitch), s = sin(pitch);
+      v = vec3(v.x, v.y * c + v.z * s, v.z * c - v.y * s);
+      vec2 uv = vec2((atan(v.x, v.z) + yaw) / (2. * PI) + .5, .5 - asin(clamp(v.y, -1., 1.)) / PI);
+      color = texture(img, uv);
+    }`));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const U = n => gl.getUniformLocation(prog, n), uSize = U("size"), uYaw = U("yaw"), uPitch = U("pitch");
+  const rad = Math.PI / 180;
+
+  const load = async key => {
+    if (textures[key]) return textures[key];
+    const im = new Image();
+    im.src = PLACES[key][1];
+    await im.decode();
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return textures[key] = t;
+  };
+  const show = async key => {
+    if (!Object.hasOwn(PLACES, key)) key = "rink";
+    if (key === current) return;
+    current = key;
+    for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-pressed", b.dataset.key === key);
+    msg.textContent = "Loading...";
+    try {
+      const t = await load(key);
+      if (key !== current) return;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      yaw = pitch = 0; fov = 85; ready = dirty = true;
+      msg.textContent = "";
+    } catch {
+      if (key === current) { current = ""; msg.textContent = "This picture didn't load. Check your connection and try again."; }
+    }
+  };
+  for (const [key, [name]] of Object.entries(PLACES)) {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.dataset.key = key;
+    b.onclick = () => { history.replaceState(null, "", "#" + key); show(key); };
+    document.getElementById("places").append(b);
+  }
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+  const look = (dx, dy) => {
+    const k = fov * rad / canvas.clientHeight;
+    yaw -= dx * k;
+    pitch = Math.max(-1.5, Math.min(1.5, pitch + dy * k));
+    spin = false; dirty = true;
+  };
+  const zoom = f => { fov = Math.max(35, Math.min(100, fov * f)); spin = false; dirty = true; };
+  const fingers = new Map();
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); canvas.classList.add("drag"); spin = false; };
+  canvas.onpointermove = e => {
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    const before = fingers.size === 2 ? spread() : 0, dx = e.clientX - f.x, dy = e.clientY - f.y;
+    f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size === 1) look(dx, dy);
+    else if (before) zoom(before / Math.max(1, spread()));
+  };
+  canvas.onpointerup = canvas.onpointercancel = e => { fingers.delete(e.pointerId); if (!fingers.size) canvas.classList.remove("drag"); };
+  canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * .001)); }, {passive: false});
+  canvas.onkeydown = e => {
+    const m = {ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40]}[e.key];
+    if (m) look(...m); else if (e.key === "+" || e.key === "=") zoom(.9); else if (e.key === "-") zoom(1.1); else return;
+    e.preventDefault();
+  };
+  addEventListener("resize", () => dirty = true);
+
+  let last = 0;
+  const draw = now => {
+    const dt = Math.min(.1, (now - last) / 1000);
+    last = now;
+    if (spin && ready) { yaw += dt * .12; dirty = true; }
+    if (dirty && ready) {
+      const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      const t = Math.tan(fov * rad / 2);
+      gl.uniform2f(uSize, t * w / h, t);
+      gl.uniform1f(uYaw, yaw);
+      gl.uniform1f(uPitch, pitch);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      dirty = false;
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  show(location.hash.slice(1) || "rink");
+}
+</script>
+</body>
+</html>
