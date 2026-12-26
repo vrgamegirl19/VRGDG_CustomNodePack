@@ -22,6 +22,12 @@ H3 Image generates guides at **2048 × 2048** by default. Set **size** on the H3
 
 With **Far faces** and a reliable track, the base repair strength is full up to 7% of frame width and decreases linearly to zero at 9%. The feather setting softens the outer edge independently. A blurry close-up may still be skipped.
 
+### Faces at the frame edge
+
+With `stabilize_tracking` enabled, Easy and Long measure clearance from the detected face to all four edges of the original video. A padded crop can touch the edge and still receive full repair. When the detected face itself gets too close, the workflow fades back to the original, skips unsafe guides and brings the repair back as the face returns. A frame with a partially visible face can therefore look softer. The guide schedule stays the same.
+
+The tracker smooths changes in repair strength over up to five frames within a shot. It also checks for sudden changes in face size when the scene changes. It keeps the original frame on both sides of a detected cut and allows six frames for the repair to taper in either direction. Frames with no repair stay out of the guide list. If all scheduled guides are excluded, Easy reports that no anchors qualify and Long passes the batch through.
+
 ### Distance fades in both directions
 
 Easy and Long set `5330.inputs.extra_fade_frames` to 14. At 24 fps, this extends the transition by about 0.58 seconds on the close-up side of the cutoff. As the face approaches, the repair fades out later. As it moves away, the repair starts fading in earlier. Only the current LTX frame is blended into the source. This applies to Face only and both Wide face modes.
