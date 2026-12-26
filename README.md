@@ -69,6 +69,12 @@ Start with one of the included workflows:
 
 Download a workflow JSON and drag it onto the ComfyUI canvas. Install any additional nodes named by that workflow and select your local model files before running it.
 
+## Post process scripts
+
+Scripts for finished videos that run outside the ComfyUI canvas. They are not nodes.
+
+- [90s Vibe FX](optional_nodes/PostProcessScripts/README.md) gives any video a 90s music video film look. Drag a video onto it, run it from a terminal, or let an AI agent run it with the included skill.
+
 ## Models and additional setup
 
 Each tool has its own model and runtime requirements. Generation model weights are separate downloads; the pack includes the bundled face-detection assets.
