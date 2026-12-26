@@ -4,7 +4,7 @@
 
 **The full 3D version, and the whole process from the song to the finished video.**
 
-[3D video](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4) · [3D to finished video](#from-3d-to-the-finished-video) · [Reference pictures](#2-reference-pictures) · [3D walkthrough](#3-the-3d-world) · [Full process](#the-full-process) · [Tips](#if-you-try-the-3d-thing) · [Make your own](#make-your-own)
+[3D video](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4) · [3D to finished video](#from-3d-to-the-finished-video) · [Reference pictures](#2-reference-pictures) · [Look around in 360](https://vrgamegirl19.github.io/VRGDG_CustomNodePack/demos/i-missed-me-3d/360/) · [3D walkthrough](#3-the-3d-world) · [Full process](#the-full-process) · [Tips](#if-you-try-the-3d-thing) · [Make your own](#make-your-own)
 
 <a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4"><img src="i_missed_me_3d.webp" width="100%" alt="The 3D version of the music video: a singer in a textured 3D roller rink"></a>
 
@@ -56,6 +56,16 @@ These are the pictures I used. Click a grid to see it bigger.
 **The places**
 
 <a href="references/places.jpg"><img src="references/places.jpg" width="100%" alt="Two 360 pictures of the roller rink, a 360 picture of the arcade, and a flat view cut from the arcade picture"></a>
+
+The three 360 pictures, turning all the way around. Click one to look around in it yourself:
+
+<p align="center">
+  <a href="https://vrgamegirl19.github.io/VRGDG_CustomNodePack/demos/i-missed-me-3d/360/#rink"><img src="360/rink.webp" width="32%" alt="Turning around in the rink"></a>
+  <a href="https://vrgamegirl19.github.io/VRGDG_CustomNodePack/demos/i-missed-me-3d/360/#doorway"><img src="360/doorway.webp" width="32%" alt="Turning around in the rink, starting at the arcade doorway"></a>
+  <a href="https://vrgamegirl19.github.io/VRGDG_CustomNodePack/demos/i-missed-me-3d/360/#arcade"><img src="360/arcade.webp" width="32%" alt="Turning around in the arcade"></a>
+</p>
+
+**[▶ Open the 360 viewer](https://vrgamegirl19.github.io/VRGDG_CustomNodePack/demos/i-missed-me-3d/360/)**
 
 **The props**
 
