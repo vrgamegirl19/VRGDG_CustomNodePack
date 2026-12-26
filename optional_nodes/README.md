@@ -15,12 +15,12 @@ Packs can be installed alongside the main pack and each other.
 
 | Pack | Nodes | Contents |
 | --- | --- | --- |
-| [`face_fix`](face_fix/workflows/AGENT_GUIDE.md) | 34 | Face repair, H3 portrait guides, automatic long-video batching, LTX face-crop round trips, video enhancement, image paste-back |
+| [`face_fix`](face_fix/workflows/AGENT_GUIDE.md) | 39 | Face repair, the MiniMax H3 face pass and its 2 Pass + Face Fix workflows, H3 portrait guides, automatic long-video batching, LTX face-crop round trips, video enhancement, image paste-back |
 | `general_utilities` | 70 | Text/JSON/prompt tools, switches, group/mute toggles, grain, sharpening, color match, LUTs, image/video compare, audio split loaders |
 | `llm_nodes` | 6 | Qwen 3.5/2.5, General VLM, General GGUF, Local LLM, llama.cpp doctor |
 | `long_video` | 12 | Overlap meta-batch, long-video meta-batch loader, LongShot nodes (needs VideoHelperSuite) |
 | `lora_training` | 14 | LTX 2.3, Krea 2 and Z-Image LoRA trainers, installers, XYZ plots, LoRA Dataset Creator |
-| `ltx_minimax_tools` | 20 | LTX guiders, first/last guides, IC grid, looping sampler, sigma presets, MiniMax chunks/still/trim, upscaler panel, DMAD + Long Scenes pass 2 prompt and audio switch (`MiniMaxH3LongScene/`) |
+| `ltx_minimax_tools` | 22 | LTX guiders, first/last guides, IC grid, looping sampler, sigma presets, MiniMax chunks/still/trim, upscaler panel, DMAD + Long Scenes pass 2 prompt and audio switch (`MiniMaxH3LongScene/`), standalone pass 2 in windows |
 | `music_audio` | 19 | YuE2, SheetSage2, MiniMax Music 3 helpers, VoxCPM2, audio load/save |
 | `ui_tools` | 10 | Video Editor, Prompt Creator V1/V2, Start Image Storyboard, Node Canvas |
 
@@ -34,6 +34,7 @@ Packs can be installed alongside the main pack and each other.
 - MiniMax upscaler workflows: `long_video`, `general_utilities`
 - MiniMax H3 DMAD + Long Scenes workflow (`ltx_minimax_tools/workflows/`): `ltx_minimax_tools` and the main pack (VRGDG H3 Chunked Pass 2, latent upscaler loader). Regenerate it with `ltx_minimax_tools/scripts/export_dmad_long_scene_workflow.py`.
 - MiniMax H3 + AnyFlow 2.0 Fast 2 Pass workflow (`ltx_minimax_tools/workflows/`): no nodes from this repo. Needs NVIDIA's AnyFlow 2.0 nodes ([NVlabs/AnyFlow, `anyflow2-comfyui` branch](https://github.com/NVlabs/AnyFlow/tree/anyflow2-comfyui)), the main pack, ComfyUI-KJNodes, comfyui-minimax-h3-audio-T8 and ComfyUI-VideoHelperSuite.
+- MiniMax H3 2 Pass + Face Fix workflows (`face_fix/workflows/`): `face_fix` and `ltx_minimax_tools`, no Video Builder.
 - Z-Image Upscale AnyImage / Wan 2.2 workflows: `general_utilities`
 - YuE2 Cover/Starter workflows: main pack
 - LoRA Dataset Creator workflows: `general_utilities` and the main pack

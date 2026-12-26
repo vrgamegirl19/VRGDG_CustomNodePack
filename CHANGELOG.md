@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add two MiniMax H3 2 Pass + Face Fix workflows, [HQ](optional_nodes/face_fix/workflows/VRGDG_H3_2Pass_FaceFix_HQ.json) and [LowVRAM](optional_nodes/face_fix/workflows/VRGDG_H3_2Pass_FaceFix_LowVRAM.json). One run saves the normal video and a second one with every face refined up close. They work without the Video Builder.
+- Add the H3 Face Pass nodes (`face_fix/VRGDG_H3FacePassNodes.py`): find the face in every shot, write the close-up prompt, encode the face squares, paste the refined faces, and resize to the final size.
+- Add `H3 Chunked Pass 2 - Standalone` and `H3 Unload Models Before Decode` (`ltx_minimax_tools/h3_standalone_pass2.py`). Pass 2 runs in overlapping windows without the Video Builder and picks the code for the selected upscaler file by itself.
+- `VRGDG H3 Pass 2 Prompt (No Lyric Times)` also removes shot times written as `[Shot 2] 00:04.600.`.
 - Add `PostProcessScripts` for finished videos, starting with [90s Vibe FX](optional_nodes/PostProcessScripts/README.md): Beyond Control and a 90s MTV film look in one GPU pass, with an agent skill and a drag-and-drop file for Windows.
 
 - Protect faces leaving the video frame in Face Fix H3 Easy and Long. Skip clipped guides, smooth changes in repair strength and keep the original frames on either side of a detected cut.

@@ -12,7 +12,7 @@ from typing import List, Optional
 _CUE_WITH_TEXT = re.compile(r"[ \t]*from \d+(?:\.\d+)? s to \d+(?:\.\d+)? s,?[ \t]*<d>.*?</d>", re.DOTALL)
 _DIALOGUE = re.compile(r"[ \t]*<d>.*?</d>", re.DOTALL)
 _CUE_TIME = re.compile(r"[ \t]*from \d+(?:\.\d+)? s to \d+(?:\.\d+)? s")
-_SHOT_TIME = re.compile(r"^(\[Shot \d+\][ \t]*)At \d\d:\d\d(?:\.\d+)?,[ \t]*(\S)", re.MULTILINE)
+_SHOT_TIME = re.compile(r"^(\[Shot \d+\][ \t]*)(?:At )?\d\d:\d\d(?:\.\d+)?[.,][ \t]*(\S)", re.MULTILINE)
 _SHOT_PARAGRAPH = re.compile(r"^\[Shot (\d+)\][ \t]*(.*)$", re.DOTALL)
 _SECTION_LINE = re.compile(r"^[a-z_]{4,}:[ \t]*$", re.MULTILINE)
 
@@ -54,7 +54,7 @@ def strip_prompt_timing(text: str) -> str:
 
     ``sings in sync with the vocals in <Audio 1> from 1.0 s to 4.4 s, <d>[tag] words</d>, delivered softly`` becomes
     ``sings in sync with the vocals in <Audio 1>, delivered softly``. A ``[Shot 2] At 00:04.600, continuing ...``
-    becomes ``[Shot 2] Continuing ...``, and shots that then repeat the one before them are merged into it.
+    becomes ``[Shot 2] Continuing ...`` (``[Shot 2] 00:04.600. `` works too), and shots that then repeat the one before them are merged into it.
     Everything else, including the look, the references and the shot descriptions, is kept.
     """
     result = _CUE_WITH_TEXT.sub("", text)
