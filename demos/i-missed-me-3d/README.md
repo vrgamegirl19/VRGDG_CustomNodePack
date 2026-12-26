@@ -4,7 +4,7 @@
 
 **The full 3D version, and the whole process from the song to the finished video.**
 
-[3D video](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4) · [3D to finished video](#from-3d-to-the-finished-video) · [Full process](#the-full-process) · [Tips](#if-you-try-the-3d-thing) · [Make your own](#make-your-own)
+[3D video](https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4) · [3D to finished video](#from-3d-to-the-finished-video) · [Reference pictures](#2-reference-pictures) · [Full process](#the-full-process) · [Tips](#if-you-try-the-3d-thing) · [Make your own](#make-your-own)
 
 <a href="https://cdn.jsdelivr.net/gh/vrgamegirl19/VRGDG_CustomNodePack@278dd30/demos/i-missed-me-3d/i_missed_me_3d.mp4"><img src="i_missed_me_3d.webp" width="100%" alt="The 3D version of the music video: a singer in a textured 3D roller rink"></a>
 
@@ -46,6 +46,20 @@ At most 6 per scene:
 - a close-up picture of her face from three angles
 - a 360 photo of the rink, and another of the arcade
 - one picture for each prop that matters in the scene (skates, pinball machine, mirror ball, popcorn machine)
+
+These are the pictures I used. Click a grid to see it bigger.
+
+**The singer**
+
+<a href="references/singer.jpg"><img src="references/singer.jpg" width="100%" alt="Character sheet with boots, character sheet with skates, her face from three angles, and the boots"></a>
+
+**The places**
+
+<a href="references/places.jpg"><img src="references/places.jpg" width="100%" alt="Two 360 pictures of the roller rink, a 360 picture of the arcade, and a flat view cut from the arcade picture"></a>
+
+**The props**
+
+<a href="references/props.jpg"><img src="references/props.jpg" width="100%" alt="Skates, skate counter, mirror ball, diner booth, space game, arcade lineup, pinball machine and popcorn machine"></a>
 
 ### 3. The 3D world
 
