@@ -839,7 +839,10 @@ def _face_composite(frames, context, fade_percent, *, wide=False, smooth=False):
         alpha = _face_alpha(contour, h, w, fade_percent, original, shift, wide=wide, protect=protect)
         if alpha is None:
             continue
-        mask = torch.as_tensor(alpha, device=source.device, dtype=source.dtype)
+        # Feathering shapes the edge. The tracker fades the whole repair as
+        # the face moves out of range or tracking confidence drops.
+        strength = min(1.0, float(entries[index]["strength"]))
+        mask = torch.as_tensor(alpha, device=source.device, dtype=source.dtype) * strength
         # Apply the offset and resize in one pass to avoid softening the eyes.
         theta = face.new_tensor([[[1, 0, -2 * shift[0]], [0, 1, -2 * shift[1]]]],
                                 device=source.device, dtype=torch.float32)

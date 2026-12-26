@@ -10,6 +10,10 @@ For the UI, open the JSON without the `_API` suffix. For automation, load the ma
 
 H3 Image generates guides at **2048 × 2048** by default. Set **size** on the H3 settings node (API field `5403.inputs.size`) to `4096` to use the previous resolution. Easy and Long keep their **512 × 512** LTX face crops.
 
+## Which faces get repaired
+
+With **Far faces** and a reliable track, the face receives the full repair up to 7% of the frame width. The repair fades linearly to zero at 9%. At 8%, the repair and the original contribute equally in the face center. Larger faces keep their original pixels. This applies to Face only, Wide face and Wide face + smoothing. The feather setting separately softens the outer edge of the mask. The distance setting follows face size, so a blurry close-up may still be skipped.
+
 ## Keeping facial jewelry
 
 If the performer wears facial jewelry, add it to the H3 prompt before queuing (`5403.inputs.prompt`). A blurred face may hide small details even when the portrait shows them. Name the pieces, their size, material and placement. Only describe jewelry visible in the reference. For example, “Match the tiny silver stud on her right nostril and the silver horseshoe septum ring with two ball tips in Picture 2. Keep their scale and placement when visible.”

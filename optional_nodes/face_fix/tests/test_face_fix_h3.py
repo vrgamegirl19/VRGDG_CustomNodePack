@@ -124,6 +124,33 @@ class FaceFixH3Tests(unittest.TestCase):
                 self.assertEqual(masks[2, 32, 32], 1)
                 self.assertEqual(masks[2, 0, 0], 0)
 
+    def test_face_masks_follow_distance_strength_in_both_directions(self):
+        try:
+            import cv2
+            import numpy as np
+            import torch
+        except ImportError:
+            self.skipTest("Requires the ComfyUI runtime")
+        points = np.full((106, 2), .5, dtype=np.float32)
+        points[:4] = [[.5, .75], [.3, .5], [.7, .5], [.5, .3]]
+        # Full repair, approach the cutoff, leave range, then move back.
+        strengths = [1., .30, .20, .11, 0., 0., .11, .20, .30, 1.]
+        frames = torch.ones((len(strengths), 64, 64, 3))
+        source = torch.full_like(frames, .25)
+        ctx = dict(original_frames=source, entries=[
+            dict(box=[0, 0, 64, 64], strength=s, shot_id=0) for s in strengths])
+        node = fix.VRGDGFaceFixCompositeMode()
+        with patch.object(fix, "_landmarks", return_value=points):
+            for mode in ("Face only", "Wide face", "Wide face + smoothing"):
+                with self.subTest(mode=mode):
+                    result, masks, count, _ = node.composite(frames, ctx, mode, 6, .65, 36)
+                    expected = torch.tensor(strengths)
+                    torch.testing.assert_close(masks[:, 32, 32], expected)
+                    torch.testing.assert_close(masks, masks[0] * expected[:, None, None])
+                    torch.testing.assert_close(result, source + .75 * masks[..., None])
+                    self.assertTrue(torch.equal(result[4:6], source[4:6]))
+                    self.assertEqual(count, 8)
+
     def test_face_only_mask(self):
         try:
             import numpy as np
