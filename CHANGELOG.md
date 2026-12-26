@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Protect faces leaving the video frame in Face Fix H3 Easy and Long. Skip clipped guides, smooth changes in repair strength and keep the original frames on either side of a detected cut.
+
 - Add two-way close-up guidance and distance fades to Face Fix H3 Easy and Long. Preserve the original timings when the new controls are disabled.
 - Add a [setup check](optional_nodes/face_fix/workflows/AGENT_GUIDE.md#setup) for missing nodes and outdated Face Fix inputs. Registry 1.0.0 lacks the H3 workflow nodes.
 

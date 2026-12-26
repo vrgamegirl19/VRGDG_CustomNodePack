@@ -551,6 +551,64 @@ def _stabilize_tracks(entries, width, height):
         start = end
 
 
+def _edge_weight(face, width, height):
+    """Use the detection before crop padding, smoothing or clamping."""
+    if face is None:
+        return 0.0
+    x, y, w, h = face[:4]
+    if min(w, h) <= 0:
+        return 0.0
+    clearance = min(x, y, width - x - w, height - y - h)
+    size = max(w, h)
+    margin = max(2.0, .08 * size)
+    t = max(0.0, min(1.0, (clearance - margin) / (.12 * size)))
+    return 0.0 if t < .1 else t * t * (3.0 - 2.0 * t)
+
+
+def _scale_cut(previous, current, score, threshold):
+    """Catch a close-up edit with similar lighting, without treating a zoom as a cut."""
+    if previous is None or current is None or score < .65 * threshold:
+        return False
+    return (min(current[2] / previous[2], current[3] / previous[3]) > 1.5
+            or max(current[2] / previous[2], current[3] / previous[3]) < 1 / 1.5)
+
+
+def _stabilize_repair_weights(entries):
+    """Smooth distance jitter inside a track and taper to untouched boundary frames."""
+    # Mask the last and first frames around a cut. The temporal decoder can
+    # put features from the opposite shot there even with a good detection.
+    limits = [entry["edge_weight"] for entry in entries]
+    for i, entry in enumerate(entries):
+        if i and entry["hard_cut"]:
+            limits[i - 1] = limits[i] = 0.0
+    # Look ahead as well as back. A rapidly exiting face can reach the
+    # border in a single frame. Never propagate a limit into another shot.
+    for order, step in ((range(1, len(entries)), 1), (range(len(entries) - 2, -1, -1), -1)):
+        for i in order:
+            j = i - step
+            if entries[i]["shot_id"] == entries[j]["shot_id"]:
+                limits[i] = min(limits[i], limits[j] + 1 / 6)
+    for i, entry in enumerate(entries):
+        if limits[i] <= 0:
+            # Also exclude these frames from guide selection and from the
+            # optional close-up extension. Keep the crop for motion context.
+            entry.update(strength=0.0, verified=False, tracking_strength=0.0)
+            continue
+        entry["tracking_strength"] *= limits[i]
+        if entry["strength"] <= 0:
+            continue
+        total, denom = 3 * entry["distance_strength"], 3
+        for step in (-1, 1):
+            for distance in (1, 2):
+                j = i + step * distance
+                if (not 0 <= j < len(entries) or entries[j]["shot_id"] != entry["shot_id"]
+                        or not entries[j]["box"] or entries[j].get("unconfirmed") or not limits[j]):
+                    break
+                total += (3 - distance) * entries[j]["distance_strength"]
+                denom += 3 - distance
+        entry["strength"] = entry["tracking_strength"] * total / denom
+
+
 class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
     """Face preparation that resets tracking at hard shot boundaries."""
 
@@ -570,7 +628,7 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
             "tooltip": "Width and height of the LTX crop and source anchors in pixels.",
         })
         result["optional"]["stabilize_tracking"] = ("BOOLEAN", {
-            "default": False, "tooltip": "Use bundled YuNet to reject false tracks and smooth crop motion inside each shot.",
+            "default": False, "tooltip": "Use YuNet to check tracks, smooth motion and fade to the source when the face touches the frame edge.",
         })
         return result
 
@@ -613,7 +671,8 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
 
         for index in range(count):
             rgb = (video_frames[index, ..., :3].detach().cpu().clamp(0, 1).numpy() * 255).round().astype("uint8")
-            hard_cut = previous_rgb is not None and self._cut_score(previous_rgb, rgb) >= float(cut_sensitivity)
+            score = self._cut_score(previous_rgb, rgb) if previous_rgb is not None else 0.0
+            hard_cut = previous_rgb is not None and score >= float(cut_sensitivity)
             if hard_cut:
                 shot_id += 1
                 previous_face = None
@@ -623,6 +682,13 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
             bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
             candidates = _detect_with_rotation(net, bgr, float(detection_confidence), int(minimum_face_pixels), rotation_assist)
             chosen = _choose(candidates, previous_face, width, height)
+            if stabilize_tracking and _scale_cut(previous_face, chosen, score, float(cut_sensitivity)):
+                hard_cut = True
+                shot_id += 1
+                cut_count += 1
+                previous_face = None
+                misses = 0
+                chosen = _choose(candidates, None, width, height)
             fresh = chosen is not None
             if fresh:
                 fresh_count += 1
@@ -653,6 +719,7 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
                     for previous in entries:
                         previous["verified"] = True
             entries.append({
+                "edge_weight": _edge_weight(chosen if fresh else previous_face, width, height),
                 "index": index, "verified": verified, "box": box, "fresh": fresh, "strength": tracking_strength * distance_strength,
                 "tracking_strength": tracking_strength, "distance_strength": distance_strength,
                 "face_width_percent": face_width_percent, "shot_id": shot_id, "hard_cut": hard_cut,
@@ -662,6 +729,7 @@ class VRGDGFaceFixPrepareShotAware(VRGDGFaceFixPrepare):
 
         if stabilize_tracking:
             _stabilize_tracks(entries, width, height)
+            _stabilize_repair_weights(entries)
             _log(f"Stabilized tracks within shots. Unconfirmed frames: {sum(bool(e.get('unconfirmed')) for e in entries)}.")
         for index, entry in enumerate(entries):
             box = entry["box"]
