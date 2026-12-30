@@ -9,6 +9,7 @@ _PACKS = (
     "long_video",
     "lora_training",
     "ltx_minimax_tools",
+    "magi2_speed",
     "music_audio",
     "ui_tools",
 )
