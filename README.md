@@ -1,6 +1,6 @@
 # VRGDG Custom Node Pack
 
-**198 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
+**200 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
 
 [What's included](#whats-included) · [Installation](#installation) · [Workflows](#getting-started) · [Requirements](#models-and-additional-setup) · [Troubleshooting](#troubleshooting)
 
@@ -26,7 +26,7 @@ Faces in wide shots stay sharp and natural. Two ready-to-run workflows make a sc
 | Long Video | 12 | Overlapping video batches, audio windows, long-video loading, and LongShot planning tools |
 | LoRA Training | 14 | LTX, Krea, and Z-Image training tools, dataset creation, installers, and preview grids |
 | LTX & MiniMax H3 | 23 | Guidance and sigma controls, first/last-frame guides, looping, ingredient grids, connected chunks, still images, continuation trimming, pass 2 in windows without the Video Builder, the DMAD + Long Scenes pass 2 prompt and song / built-in audio switch, and the VRGDG MiniMax studio |
-| [MAGI-2 Speed](optional_nodes/magi2_speed/README.md) | 2 | Faster reference pictures, saved prompts and faster loading for MAGI-2-ComfyUI |
+| [MAGI-2 Speed](optional_nodes/magi2_speed/README.md) | 4 | Faster reference pictures, saved prompts and faster loading for MAGI-2-ComfyUI, plus a MAGI-2 to MiniMax H3 workflow |
 | Music & Audio | 19 | YuE2, SheetSage2, MiniMax Music 3 helpers, VoxCPM2 speech, and audio loading/saving |
 | Workflow UIs | 10 | Video Editor, Prompt Creator, Start Image Storyboard, and Node Canvas prototype |
 
