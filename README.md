@@ -1,6 +1,6 @@
 # VRGDG Custom Node Pack
 
-**196 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
+**198 ComfyUI nodes for image and video processing, face repair, audio, local LLMs, LoRA training, and creative workflow tools.**
 
 [What's included](#whats-included) · [Installation](#installation) · [Workflows](#getting-started) · [Requirements](#models-and-additional-setup) · [Troubleshooting](#troubleshooting)
 
@@ -26,6 +26,7 @@ Faces in wide shots stay sharp and natural. Two ready-to-run workflows make a sc
 | Long Video | 12 | Overlapping video batches, audio windows, long-video loading, and LongShot planning tools |
 | LoRA Training | 14 | LTX, Krea, and Z-Image training tools, dataset creation, installers, and preview grids |
 | LTX & MiniMax H3 | 23 | Guidance and sigma controls, first/last-frame guides, looping, ingredient grids, connected chunks, still images, continuation trimming, pass 2 in windows without the Video Builder, the DMAD + Long Scenes pass 2 prompt and song / built-in audio switch, and the VRGDG MiniMax studio |
+| [MAGI-2 Speed](optional_nodes/magi2_speed/README.md) | 2 | Faster reference pictures, saved prompts and faster loading for MAGI-2-ComfyUI |
 | Music & Audio | 19 | YuE2, SheetSage2, MiniMax Music 3 helpers, VoxCPM2 speech, and audio loading/saving |
 | Workflow UIs | 10 | Video Editor, Prompt Creator, Start Image Storyboard, and Node Canvas prototype |
 
@@ -104,6 +105,7 @@ Each tool has its own model and runtime requirements. Generation model weights a
 - **MiniMax H3 DMAD + Long Scenes workflow:** also requires [VRGameDevGirl's AI Video Builder](https://github.com/vrgamegirl19/comfyui-vrgamedevgirl) (VRGDG H3 Chunked Pass 2 and the latent upscaler loader), [Comfyui_Minimax_h3_latent_Upscaler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler), ComfyUI-KJNodes and ComfyUI-VideoHelperSuite. The workflow's first note lists the model files.
 - **VRGDG MiniMax studio:** requires [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes) and [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite) in a recent ComfyUI version; the Video Builder is not needed. The studio's Setup check links every model file.
 - **MiniMax H3 + AnyFlow 2.0 Fast 2 Pass workflow:** uses NVIDIA's own AnyFlow 2.0 nodes (`AnyFlow2LoraLoader`, `AnyFlow2Sigmas`), which are not part of this pack. Install them from the `anyflow2-comfyui` branch of [NVlabs/AnyFlow](https://github.com/NVlabs/AnyFlow/tree/anyflow2-comfyui) (`git clone -b anyflow2-comfyui --single-branch https://github.com/NVlabs/AnyFlow AnyFlow2`), and put the `.pt` LoRAs from [dc-ai/AnyFlow2-LoRA-Collections](https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections) in `models/loras`. It also requires [VRGameDevGirl's AI Video Builder](https://github.com/vrgamegirl19/comfyui-vrgamedevgirl) (Image + Reference to Video, audio drive, latent upscale), ComfyUI-KJNodes, [comfyui-minimax-h3-audio-T8](https://github.com/T8mars/comfyui-minimax-h3-audio-T8) and ComfyUI-VideoHelperSuite. The workflow's START HERE note lists the model files and settings.
+- **MAGI-2 Speed:** requires [MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI) and its models. See the [guide](optional_nodes/magi2_speed/README.md).
 - **Long-video loading and VHS workflows:** require [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite).
 - **Local LLMs:** configure a supported model or local server. GGUF tools require `llama-cpp-python`; installation may need a compatible wheel or local build tools.
 - **LoRA training:** configure the external training tools, datasets, and model paths using the relevant installer and settings nodes.

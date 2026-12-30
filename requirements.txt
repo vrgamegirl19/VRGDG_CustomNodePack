@@ -4,5 +4,6 @@
 -r optional_nodes/long_video/requirements.txt
 -r optional_nodes/lora_training/requirements.txt
 -r optional_nodes/ltx_minimax_tools/requirements.txt
+-r optional_nodes/magi2_speed/requirements.txt
 -r optional_nodes/music_audio/requirements.txt
 -r optional_nodes/ui_tools/requirements.txt

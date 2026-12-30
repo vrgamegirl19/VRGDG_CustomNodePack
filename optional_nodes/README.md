@@ -21,6 +21,7 @@ Packs can be installed alongside the main pack and each other.
 | `long_video` | 12 | Overlap meta-batch, long-video meta-batch loader, LongShot nodes (needs VideoHelperSuite) |
 | `lora_training` | 14 | LTX 2.3, Krea 2 and Z-Image LoRA trainers, installers, XYZ plots, LoRA Dataset Creator |
 | `ltx_minimax_tools` | 22 | LTX guiders, first/last guides, IC grid, looping sampler, sigma presets, MiniMax chunks/still/trim, upscaler panel, DMAD + Long Scenes pass 2 prompt and audio switch (`MiniMaxH3LongScene/`), standalone pass 2 in windows |
+| [`magi2_speed`](magi2_speed/README.md) | 2 | Faster reference pictures, saved prompts and faster loading for MAGI-2-ComfyUI (needs that pack) |
 | `music_audio` | 19 | YuE2, SheetSage2, MiniMax Music 3 helpers, VoxCPM2, audio load/save |
 | `ui_tools` | 10 | Video Editor, Prompt Creator V1/V2, Start Image Storyboard, Node Canvas |
 
