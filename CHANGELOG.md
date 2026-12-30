@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a [MAGI-2 + MiniMax H3 workflow](optional_nodes/magi2_speed/workflows/VRGDG_MAGI2_H3_Upscale.json) with links to every pack and model, and the two nodes it needs: Smooth Frames, Keep Cuts and Load H3 After MAGI-2.
 - Add [MAGI-2 speed nodes](optional_nodes/magi2_speed/README.md) (`magi2_speed`): a text encode node that reads reference pictures in seconds and saves finished prompts, and a loader that reads from the SSD while the card is computing. They need MAGI-2-ComfyUI.
 - Add [11 Claude skills](skills/README.md) for music videos, short films, start frames and band character sheets, with a browser setup guide.
 - Add the VRGDG MiniMax node: a one-button studio for MiniMax H3 text, image and reference to video with two-pass batched refinement, size and VRAM window presets, advanced pass 1 / pass 2 settings and a setup check with download links.

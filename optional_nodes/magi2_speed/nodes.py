@@ -1,4 +1,4 @@
-"""ComfyUI bindings. The work is in saved_text.py and fast_loading.py."""
+"""ComfyUI bindings. The work is in saved_text.py, fast_loading.py and smooth_frames.py."""
 
 from __future__ import annotations
 
@@ -104,11 +104,72 @@ class VRGDG_MAGI2FasterLoading:
         return (model,)
 
 
+class VRGDG_MAGI2SmoothFrames:
+    CATEGORY = "MAGI-2/VRGDG"
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("images",)
+    FUNCTION = "smooth"
+    DESCRIPTION = (
+        "Turns MAGI-2's 12.5 fps clip and its RIFE copy into the exact number of frames H3 needs. Finds the cuts "
+        "between shots by itself and keeps them clean, where RIFE alone would smear the two shots together."
+    )
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "images": ("IMAGE", {"tooltip": "The clip itself, from MAGI-2 Decode."}),
+            "rife_images": ("IMAGE", {"tooltip": "The same clip after FL_RIFE."}),
+            "fps": ("FLOAT", {"forceInput": True, "tooltip": "From MAGI-2 Decode."}),
+            "frames": ("INT", {"default": 141, "min": 5, "max": 2000, "tooltip": "Frames to make."}),
+            "out_fps": ("FLOAT", {"default": 24.0, "min": 1.0, "max": 60.0, "step": 0.5}),
+        }}
+
+    def smooth(self, images, rife_images, fps, frames, out_fps):
+        from .smooth_frames import find_cuts, pick_frames
+
+        cuts = find_cuts(images)
+        times = ", ".join(f"{(i + 1) / fps:.2f} s" for i in cuts) or "none"
+        print(f"[VRGDG MAGI2 Speed] Cuts found: {times}", flush=True)
+        return (pick_frames(images, rife_images, fps, out_fps, frames, cuts).float(),)
+
+
+class VRGDG_H3AfterMAGI2:
+    CATEGORY = "MAGI-2/VRGDG"
+    RETURN_TYPES = ("*", "*")
+    RETURN_NAMES = ("model_name", "clip_name")
+    FUNCTION = "wait"
+    DESCRIPTION = (
+        "Holds the big H3 files back until the MAGI-2 clip is finished, so the two models never share the memory. "
+        "Connect the outputs to the H3 loaders' file names."
+    )
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        import folder_paths
+
+        return {"required": {
+            "clip_done": ("IMAGE", {"tooltip": "From MAGI-2 Decode. Only used to wait for it."}),
+            "model_name": (folder_paths.get_filename_list("diffusion_models"),),
+            "clip_name": (folder_paths.get_filename_list("text_encoders"),),
+        }}
+
+    def wait(self, clip_done, model_name, clip_name):
+        import comfy.model_management as mm
+
+        mm.unload_all_models()
+        mm.soft_empty_cache()
+        return (model_name, clip_name)
+
+
 NODE_CLASS_MAPPINGS = {
     "VRGDG_MAGI2FasterLoading": VRGDG_MAGI2FasterLoading,
     "VRGDG_MAGI2SavedTextEncode": VRGDG_MAGI2SavedTextEncode,
+    "VRGDG_MAGI2SmoothFrames": VRGDG_MAGI2SmoothFrames,
+    "VRGDG_H3AfterMAGI2": VRGDG_H3AfterMAGI2,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "VRGDG_MAGI2FasterLoading": "MAGI-2 · Faster Loading · VRGDG",
     "VRGDG_MAGI2SavedTextEncode": "MAGI-2 · Text Encode (Saved) · VRGDG",
+    "VRGDG_MAGI2SmoothFrames": "Smooth Frames, Keep Cuts · VRGDG",
+    "VRGDG_H3AfterMAGI2": "Load H3 After MAGI-2 · VRGDG",
 }
